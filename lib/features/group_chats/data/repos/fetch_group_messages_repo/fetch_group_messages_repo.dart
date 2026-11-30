@@ -3,7 +3,7 @@ import 'package:chattr/features/group_chats/data/models/group_message_model.dart
 import 'package:dartz/dartz.dart';
 
 abstract interface class FetchGroupMessagesRepo {
-  // ─── Server ────────────────────────────────────────────────────
+  //  Server
   Future<Either<SupabaseError, List<GroupMessageModel>>> fetchInitialMessages({
     required String groupId,
     required int pageSize,
@@ -31,7 +31,7 @@ abstract interface class FetchGroupMessagesRepo {
     List<String> userIds,
   );
 
-  // ─── Hive ───────────────────────────────────────────────────────
+  //  Hive
   Future<Either<SupabaseError, List<GroupMessageModel>>> getLocalMessages({
     required String groupId,
     required int limit,

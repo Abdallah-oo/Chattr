@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chattr/core/cubits/download_image/download_image_cubit.dart';
 import 'package:chattr/core/helpers/snack_bar.dart';
@@ -62,7 +61,7 @@ class _ViewImageState extends State<ViewImage> {
                         width: double.infinity,
                         gaplessPlayback: true,
                         cacheWidth:
-                            800, // يحط الصورة في الـ image cache بـ resolution معقولة
+                            800, 
                         frameBuilder: (_, child, frame, _) =>
                             frame == null ? _Placeholder() : child,
                       ),

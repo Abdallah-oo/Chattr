@@ -85,7 +85,6 @@ class FetchPrivateChatRepoImpl implements FetchPrivateChatRepo {
         if (friendId.isNotEmpty) friendIds.add(friendId);
       }
 
-      // ✅ استخرج الـ usersMap قبل الـ map وتحقق من الـ error
       final usersMapResult = await fetchFriendsData(friendIds.toList());
 
       if (usersMapResult.isLeft()) {
@@ -107,7 +106,6 @@ class FetchPrivateChatRepoImpl implements FetchPrivateChatRepo {
           (id) => id != myId,
           orElse: () => '',
         );
-        // ✅ friend جوا الـ map مباشرة — مش late خارجها
         final friend = usersMap[friendId]!;
         return PrivateChatModel.fromJson(chat, friend);
       }).toList();

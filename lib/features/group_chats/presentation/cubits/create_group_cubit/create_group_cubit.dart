@@ -1,11 +1,9 @@
 import 'dart:io';
-
 import 'package:chattr/core/services/supabase/supabase_auth_services.dart';
 import 'package:chattr/features/auth/data/models/user_model.dart';
 import 'package:chattr/features/group_chats/data/repos/create_group_repo/create_group_repo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 part 'create_group_state.dart';
 
 class CreateGroupCubit extends Cubit<CreateGroupState> {
@@ -26,7 +24,7 @@ class CreateGroupCubit extends Cubit<CreateGroupState> {
 
     final myId = _auth.currentUser!.id;
 
-    // 1️⃣ upload الصورة
+
     final imageResult = await _repo.uploadGroupImage(groupImageFile);
     if (imageResult.isLeft()) {
       emit(
@@ -38,7 +36,7 @@ class CreateGroupCubit extends Cubit<CreateGroupState> {
     }
     final imageUrl = imageResult.fold((_) => '', (r) => r);
 
-    // 2️⃣ إنشاء الـ group
+
     final groupResult = await _repo.createGroup(
       groupName: groupName,
       imageUrl: imageUrl,
@@ -54,7 +52,7 @@ class CreateGroupCubit extends Cubit<CreateGroupState> {
     }
     final groupId = groupResult.fold((_) => '', (r) => r);
 
-    // 3️⃣ إضافة الـ members
+    
     for (final member in members) {
       final memberResult = await _repo.addGroupMember(
         groupId: groupId,

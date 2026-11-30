@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chattr/core/services/hive/hive_services.dart';
 import 'package:chattr/features/private_chats/data/models/private_message_model.dart';
@@ -27,15 +26,12 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
   bool _hiveLookedUp = false;
   bool _downloadStarted = false;
 
-  // ─── sync resolve — بيشتغل قبل أول frame ────────────────────────
   String? _quickResolve() {
     final content = widget.imageMessage.content as String;
     final modelLocalPath = widget.imageMessage.localPath as String?;
 
-    // temp optimistic — content نفسه local path
     if (content.startsWith('/') && File(content).existsSync()) return content;
 
-    // localPath على الـ model مباشرة
     if (modelLocalPath != null && File(modelLocalPath).existsSync()) {
       return modelLocalPath;
     }
@@ -56,9 +52,7 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
 
     // لو الـ model جاب localPath جديد — upgrade فوراً
     final newLocalPath = widget.imageMessage.localPath as String?;
-    if (_localPath == null &&
-        newLocalPath != null &&
-        File(newLocalPath).existsSync()) {
+    if (_localPath == null && newLocalPath != null && File(newLocalPath).existsSync()) {
       setState(() => _localPath = newLocalPath);
       return;
     }
@@ -102,7 +96,7 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
   }
 
   Future<void> _downloadAndCache(String url, String messageId) async {
-    try {
+
       final dir = await getApplicationDocumentsDirectory();
       final raw = url.split('.').last.split('?').first;
       final ext = ['jpg', 'jpeg', 'png', 'webp'].contains(raw) ? raw : 'jpg';
@@ -115,26 +109,17 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
       }
 
       widget.imageMessage is PrivateMessageModel
-          ? await HiveService.savePrivateMessageLocalPath(
-              messageId: messageId,
-              localPath: path,
-            )
-          : await HiveService.saveGroupMessageLocalPath(
-              messageId: messageId,
-              localPath: path,
-            );
+          ? await HiveService.savePrivateMessageLocalPath(messageId: messageId, localPath: path)
+          : await HiveService.saveGroupMessageLocalPath(messageId: messageId, localPath: path);
 
       if (mounted) setState(() => _localPath = path);
-    } catch (e) {
-      debugPrint('❌ ImageMessageWidget._downloadAndCache: $e');
-    }
+
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // مطلوب مع AutomaticKeepAliveClientMixin
+    super.build(context);
 
-    // ✅ Local file — أسرع وأفضل
     if (_localPath != null) {
       return RepaintBoundary(
         child: ClipRRect(
@@ -144,10 +129,8 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
             fit: BoxFit.cover,
             width: double.infinity,
             gaplessPlayback: true,
-            cacheWidth:
-                800, // يحط الصورة في الـ image cache بـ resolution معقولة
-            frameBuilder: (_, child, frame, _) =>
-                frame == null ? _Placeholder() : child,
+            cacheWidth: 800,
+            frameBuilder: (_, child, frame, _) => frame == null ? _Placeholder() : child,
           ),
         ),
       );
@@ -155,7 +138,7 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
 
     final content = widget.imageMessage.content as String;
 
-    // ✅ URL
+    // URL
     if (content.startsWith('http')) {
       return RepaintBoundary(
         child: ClipRRect(
@@ -175,15 +158,12 @@ class _ImageMessageWidgetState extends State<ImageMessageWidget>
   }
 }
 
-// ─── ثابتة الحجم دايماً عشان الـ container ما يتغيرش ────────────
 class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SizedBox(
     height: 200,
     width: double.infinity,
-    child: Center(
-      child: CupertinoActivityIndicator(color: Colors.white54, radius: 9),
-    ),
+    child: Center(child: CupertinoActivityIndicator(color: Colors.white54, radius: 9)),
   );
 }
 
@@ -192,12 +172,6 @@ class _ErrorWidget extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(
     height: 200,
     width: double.infinity,
-    child: Center(
-      child: Icon(
-        Icons.image_not_supported_outlined,
-        color: Colors.red,
-        size: 40,
-      ),
-    ),
+    child: Center(child: Icon(Icons.image_not_supported_outlined, color: Colors.red, size: 40)),
   );
 }

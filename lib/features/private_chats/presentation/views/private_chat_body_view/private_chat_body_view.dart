@@ -14,18 +14,11 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 class PrivateChatBodyView extends StatelessWidget {
-  const PrivateChatBodyView({
-    super.key,
-    required this.chatData,
-    required this.user,
-  });
+  const PrivateChatBodyView({super.key, required this.chatData, required this.user});
   final dynamic chatData;
   final UserModel user;
 
-  void deletemessage({
-    required List<dynamic> selected,
-    required BuildContext context,
-  }) {
+  void deletemessage({required List<dynamic> selected, required BuildContext context}) {
     context.read<FetchPrivateMessagesCubit>().deletePrivateMessages(
       chatId: chatData.chatId!,
       messages: selected.cast<PrivateMessageModel>(),
@@ -43,7 +36,6 @@ class PrivateChatBodyView extends StatelessWidget {
           BlocProvider.value(value: getIt<FetchPrivateMessagesCubit>()),
 
           BlocProvider.value(value: getIt<FetchPrivateChatsCubit>()),
-
         ],
         child: Scaffold(
           appBar: CustomAppBar(
@@ -56,22 +48,19 @@ class PrivateChatBodyView extends StatelessWidget {
             actions: [
               BlocBuilder<SelectMessagesCubit, SelectMessagesState>(
                 builder: (context, state) {
-                  final selectedmessages = context
-                      .read<SelectMessagesCubit>()
-                      .selectedMessages;
+                  final selectedmessages = context.read<SelectMessagesCubit>().selectedMessages;
 
                   return selectedmessages.isNotEmpty
                       ? Row(
                           children: [
-                               selectedmessages.length == 1 &&
+                            selectedmessages.length == 1 &&
                                     selectedmessages[0].privateMessageType ==
                                         PrivateMessageType.text
                                 ? InkWell(
                                     onTap: () {
                                       showModalBottomSheet(
                                         context: context,
-                                        isScrollControlled:
-                                            true, // مهم علشان ياخد مساحة كبيرة
+                                        isScrollControlled: true,
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.vertical(
                                             top: Radius.circular(20),
@@ -80,14 +69,10 @@ class PrivateChatBodyView extends StatelessWidget {
                                         builder: (ctx) => MultiBlocProvider(
                                           providers: [
                                             BlocProvider.value(
-                                              value: context
-                                                  .read<SelectMessagesCubit>(),
+                                              value: context.read<SelectMessagesCubit>(),
                                             ),
                                             BlocProvider.value(
-                                              value: context
-                                                  .read<
-                                                    FetchPrivateMessagesCubit
-                                                  >(),
+                                              value: context.read<FetchPrivateMessagesCubit>(),
                                             ),
                                           ],
                                           child: EditGroupMessageButtomSheet(
@@ -106,18 +91,14 @@ class PrivateChatBodyView extends StatelessWidget {
                                 ? SizedBox.shrink()
                                 : InkWell(
                                     onTap: () {
-                                      context
-                                          .read<SelectMessagesCubit>()
-                                          .copyMessages();
+                                      context.read<SelectMessagesCubit>().copyMessages();
                                     },
                                     child: Icon(Icons.copy, size: 20),
                                   ),
                             Gap(5),
                             InkWell(
-                              onTap: () => deletemessage(
-                                selected: selectedmessages,
-                                context: context,
-                              ),
+                              onTap: () =>
+                                  deletemessage(selected: selectedmessages, context: context),
                               child: Icon(Icons.delete_outlined, size: 25),
                             ),
                             Gap(10),

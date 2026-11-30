@@ -14,7 +14,7 @@ class SupabaseCrudServices {
 
   SupabaseClient get _client => _clientManager.client;
 
-  // ===================== GET =====================
+  //  GET
 
   Future<List<Map<String, dynamic>>> get({required String table}) {
     return _execute(() async {
@@ -23,10 +23,7 @@ class SupabaseCrudServices {
     }, debugLabel: 'Get');
   }
 
-  Future<Map<String, dynamic>> getById({
-    required String table,
-    required String id,
-  }) {
+  Future<Map<String, dynamic>> getById({required String table, required String id}) {
     return _execute(() async {
       return await _client.from(table).select().eq('id', id).single();
     }, debugLabel: 'GetById');
@@ -38,35 +35,25 @@ class SupabaseCrudServices {
     required String filterValue,
   }) {
     return _execute(() async {
-      return await _client
-          .from(table)
-          .select()
-          .eq(filterColumn, filterValue)
-          .maybeSingle();
+      return await _client.from(table).select().eq(filterColumn, filterValue).maybeSingle();
     }, debugLabel: 'GetByFilter');
   }
 
-  // ===================== POST =====================
+  //  POST
 
-  Future<void> postWithoutSelect({
-    required String table,
-    required Map<String, dynamic> data,
-  }) {
+  Future<void> postWithoutSelect({required String table, required Map<String, dynamic> data}) {
     return _execute(() async {
       await _client.from(table).insert(data);
     }, debugLabel: 'PostWithoutSelect');
   }
 
-  Future<Map<String, dynamic>> post({
-    required String table,
-    required Map<String, dynamic> data,
-  }) {
+  Future<Map<String, dynamic>> post({required String table, required Map<String, dynamic> data}) {
     return _execute(() async {
       return await _client.from(table).insert(data).select().single();
     }, debugLabel: 'Post');
   }
 
-  // ===================== UPDATE =====================
+  //  UPDATE
 
   Future<void> put({
     required String table,
@@ -79,29 +66,18 @@ class SupabaseCrudServices {
     }, debugLabel: 'Put');
   }
 
-  // ===================== DELETE =====================
+  //  DELETE
 
-  Future<void> delete({
-    required String table,
-    required column,
-    required String id,
-  }) {
+  Future<void> delete({required String table, required column, required String id}) {
     return _execute(() async {
       await _client.from(table).delete().eq(column, id);
     }, debugLabel: 'Delete');
   }
 
   //update fcm token
-  // مثال للدالة جوا الـ Service بتاعتك
-  Future<void> updateUserFcmToken({
-    required String userId,
-    required String token,
-  }) async {
+  Future<void> updateUserFcmToken({required String userId, required String token}) async {
     try {
-      await _client // أو اسم الـ instance بتاعك
-          .from('messenger_users')
-          .update({'fcm_token': token})
-          .eq('id', userId);
+      await _client.from('messenger_users').update({'fcm_token': token}).eq('id', userId);
       final UserModel? updateUser = await HiveService.getUser(userId);
       await HiveService.saveUser(updateUser!.copyWith(fcmToken: token));
       log('FCM Token updated successfully in Supabase');
@@ -110,12 +86,9 @@ class SupabaseCrudServices {
     }
   }
 
-  // ===================== CORE EXECUTOR =====================
+  //  CORE EXECUTOR
 
-  Future<T> _execute<T>(
-    Future<T> Function() action, {
-    required String debugLabel,
-  }) async {
+  Future<T> _execute<T>(Future<T> Function() action, {required String debugLabel}) async {
     try {
       return await action();
     } on AuthException catch (e) {
@@ -125,8 +98,6 @@ class SupabaseCrudServices {
     } on SocketException {
       throw SupabaseError(message: 'No internet connection');
     } catch (e) {
-      // ignore: avoid_print
-      print("this is the error($debugLabel): $e");
       throw SupabaseError(message: 'Unexpected error occurred');
     }
   }

@@ -1,7 +1,4 @@
-
-
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -20,18 +17,11 @@ class PickImageCubit extends Cubit<PickImageState> {
 
   File? _imageFile;
 
-  /// الصورة الحالية المختارة (read-only من الخارج)
   File? get imageFile => _imageFile;
 
-  // ──────────────────────────────────────────────
   // Public Methods
-  // ──────────────────────────────────────────────
 
-  /// اختيار صورة من المصدر المحدد مع إمكانية القص لصور البروفايل
-  Future<void> pickImage({
-    required ImageSource source,
-    required bool cropForProfile,
-  }) async {
+  Future<void> pickImage({required ImageSource source, required bool cropForProfile}) async {
     if (isClosed) return;
     emit(const PickImageLoading());
 
@@ -44,7 +34,6 @@ class PickImageCubit extends Cubit<PickImageState> {
       );
 
       if (pickedFile == null) {
-        // المستخدم ألغى الاختيار، نرجع للحالة السابقة
         _restorePreviousState();
         return;
       }
@@ -59,16 +48,12 @@ class PickImageCubit extends Cubit<PickImageState> {
     }
   }
 
-  /// حذف الصورة المختارة
   void deleteImage() {
     _imageFile = null;
     emit(const PickImageDeleted());
   }
 
-  // ──────────────────────────────────────────────
-  // Private Helpers
-  // ──────────────────────────────────────────────
-
+  // Private Helpers Fun
   Future<void> _cropImage(String sourcePath) async {
     final CroppedFile? croppedFile = await _imageCropper.cropImage(
       sourcePath: sourcePath,
@@ -77,7 +62,6 @@ class PickImageCubit extends Cubit<PickImageState> {
     );
 
     if (croppedFile == null) {
-      // المستخدم ألغى القص
       _restorePreviousState();
       return;
     }

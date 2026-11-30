@@ -58,12 +58,9 @@ class AuthRepoImpl implements AuthRepo {
     try {
       final response = await _authService.signUp(email, password);
       // final isExistingUnverifiedUser = response.identities?.isEmpty ?? false;
-
       // if (isExistingUnverifiedUser) {
-      //   // الإيميل موجود بالفعل ولسه مش confirmed
-      //   // بدل ما نسيب signUp() يفشل بصمت، نبعتله كود تاني بشكل صريح
-      //   await _client.auth.resend(type: OtpType.signup, email: email);
-      //   return const Right(null);
+      // await _client.auth.resend(type: OtpType.signup, email: email);
+      // return const Right(null);
       // }
       final myUuid = _authService.currentUser!.id;
       final path = await _storage.uploadImage(file: image, storageFile: 'users_image');

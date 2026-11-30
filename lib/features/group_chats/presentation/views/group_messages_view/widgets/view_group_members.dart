@@ -60,17 +60,12 @@ class ViewGroupMembers extends StatelessWidget {
               currentUser: groupData.currentUser,
               memberData: updatedGroup.members ?? [],
             );
-            final List<UserInGroup> members = List<UserInGroup>.from(
-              updatedGroupData.memberData,
-            );
+            final List<UserInGroup> members = List<UserInGroup>.from(updatedGroupData.memberData);
 
-            // ترتيب: Owner → Admins → Normal members
             final owner = members.firstWhere(
               (e) => e.user.id == updatedGroupData.groupData.createdBy,
             );
-            final admins = members
-                .where((e) => e.isAdmin && e.user.id != owner.user.id)
-                .toList();
+            final admins = members.where((e) => e.isAdmin && e.user.id != owner.user.id).toList();
             final normalUsers = members.where((e) => !e.isAdmin).toList();
 
             members
@@ -113,14 +108,9 @@ class ViewGroupMembers extends StatelessWidget {
                       onTap: !isCurruntUserAdmin
                           ? null
                           : () {
-                              context.pushReplacement(
-                                Routes.editGroup,
-                                extra: updatedGroupData,
-                              );
+                              context.pushReplacement(Routes.editGroup, extra: updatedGroupData);
                             },
-                      child: isCurruntUserAdmin
-                          ? Icon(CupertinoIcons.gear_alt)
-                          : SizedBox.shrink(),
+                      child: isCurruntUserAdmin ? Icon(CupertinoIcons.gear_alt) : SizedBox.shrink(),
                     ),
                     Gap(10),
                   ],
@@ -150,12 +140,7 @@ class ViewGroupMembers extends StatelessWidget {
             );
           } else {
             return Scaffold(
-              body: Center(
-                child: CupertinoActivityIndicator(
-                  color: Colors.grey,
-                  radius: 12,
-                ),
-              ),
+              body: Center(child: CupertinoActivityIndicator(color: Colors.grey, radius: 12)),
             );
           }
         },
@@ -205,15 +190,11 @@ class __AdminBadgeState extends State<_AdminBadge> {
               width: 100,
               fit: BoxFit.fill,
               imageUrl:
-                  member.user.image ??
-                  'https://static.thenounproject.com/png/1856610-200.png',
+                  member.user.image ?? 'https://static.thenounproject.com/png/1856610-200.png',
               placeholder: (context, url) =>
                   CupertinoActivityIndicator(color: Colors.white54, radius: 9),
-              errorWidget: (context, url, error) => const Icon(
-                Icons.image_not_supported_outlined,
-                color: Colors.red,
-                size: 40,
-              ),
+              errorWidget: (context, url, error) =>
+                  const Icon(Icons.image_not_supported_outlined, color: Colors.red, size: 40),
             ),
           ),
         ),
@@ -230,10 +211,7 @@ class __AdminBadgeState extends State<_AdminBadge> {
                 alignment: Alignment.centerLeft,
                 child: Container(
                   margin: const EdgeInsets.only(top: 4),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.amber.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -269,14 +247,11 @@ class __AdminBadgeState extends State<_AdminBadge> {
                               setState(() => isLoadingAdmin = true);
 
                               try {
-                                await context
-                                    .read<AddAndRemoveAdminCubit>()
-                                    .addAdminAndRemove(
-                                      groupId:
-                                          widget.updatedGroupData.groupData.id!,
-                                      userId: member.user.id!,
-                                      isAdmin: member.isAdmin,
-                                    );
+                                await context.read<AddAndRemoveAdminCubit>().addAdminAndRemove(
+                                  groupId: widget.updatedGroupData.groupData.id!,
+                                  userId: member.user.id!,
+                                  isAdmin: member.isAdmin,
+                                );
                               } finally {
                                 if (mounted) {
                                   setState(() => isLoadingAdmin = false);
@@ -292,9 +267,7 @@ class __AdminBadgeState extends State<_AdminBadge> {
                         child: isLoadingAdmin
                             ? const CupertinoActivityIndicator(radius: 6)
                             : Icon(
-                                member.isAdmin
-                                    ? Icons.person_remove
-                                    : Icons.person_add,
+                                member.isAdmin ? Icons.person_remove : Icons.person_add,
                                 size: 18,
                               ),
                       ),
@@ -315,13 +288,10 @@ class __AdminBadgeState extends State<_AdminBadge> {
                               setState(() => isLoadingDelete = true);
 
                               try {
-                                await context
-                                    .read<DeleteMemberCubit>()
-                                    .deleteMember(
-                                      groupId:
-                                          widget.updatedGroupData.groupData.id!,
-                                      userId: member.user.id!,
-                                    );
+                                await context.read<DeleteMemberCubit>().deleteMember(
+                                  groupId: widget.updatedGroupData.groupData.id!,
+                                  userId: member.user.id!,
+                                );
                               } finally {
                                 if (mounted) {
                                   setState(() => isLoadingDelete = false);
@@ -336,11 +306,7 @@ class __AdminBadgeState extends State<_AdminBadge> {
                         ),
                         child: isLoadingDelete
                             ? const CupertinoActivityIndicator(radius: 6)
-                            : const Icon(
-                                CupertinoIcons.delete,
-                                size: 18,
-                                color: Colors.red,
-                              ),
+                            : const Icon(CupertinoIcons.delete, size: 18, color: Colors.red),
                       ),
                     ),
                   ),
@@ -348,21 +314,14 @@ class __AdminBadgeState extends State<_AdminBadge> {
               )
             : member.user.id == widget.updatedGroupData.groupData.createdBy
             ? Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.blue.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
                   "Creator",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.blue,
-                  ),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.blue),
                 ),
               )
             : const SizedBox.shrink(),
@@ -371,7 +330,6 @@ class __AdminBadgeState extends State<_AdminBadge> {
   }
 }
 
-//-----------------------------
 class EditGroup extends StatefulWidget {
   const EditGroup({super.key, required this.groupData});
   final GroupChatParams groupData;
@@ -416,8 +374,7 @@ class _EditGroupState extends State<EditGroup> {
             actions: [
               BlocBuilder<DeleteGroupCubit, DeleteGroupState>(
                 buildWhen: (prev, curr) =>
-                    curr is DeleteGroupCubitLoading ||
-                    prev is DeleteGroupCubitLoading,
+                    curr is DeleteGroupCubitLoading || prev is DeleteGroupCubitLoading,
 
                 builder: (context, state) {
                   final isLoading = state is DeleteGroupCubitLoading;
@@ -450,10 +407,7 @@ class _EditGroupState extends State<EditGroup> {
               BlocListener<EditGroupDataCubit, EditGroupDataState>(
                 listener: (context, state) {
                   if (state is EditGroupDataSucess) {
-                    CustomSnackBar.success(
-                      context,
-                      "update group data succesfully",
-                    );
+                    CustomSnackBar.success(context, "update group data succesfully");
                     context.pop();
                   }
                   if (state is EditGroupDataFailure) {
@@ -465,10 +419,7 @@ class _EditGroupState extends State<EditGroup> {
               BlocListener<DeleteGroupCubit, DeleteGroupState>(
                 listener: (context, state) {
                   if (state is DeleteGroupCubitSucess) {
-                    CustomSnackBar.success(
-                      context,
-                      "group deleted successfully",
-                    );
+                    CustomSnackBar.success(context, "group deleted successfully");
                     context.pop();
                     context.pop();
                   }
@@ -500,8 +451,7 @@ class _EditGroupState extends State<EditGroup> {
 
                                 /// select new image
                                 PickImageWidget(
-                                  defaultImageUrl:
-                                      widget.groupData.groupData.image,
+                                  defaultImageUrl: widget.groupData.groupData.image,
                                   isProfile: true,
                                 ),
 
@@ -541,9 +491,7 @@ class _EditGroupState extends State<EditGroup> {
                                 );
                               } else if (state is FetchContactsFailure) {
                                 return SliverFillRemaining(
-                                  child: Center(
-                                    child: Text(state.errorMessage),
-                                  ),
+                                  child: Center(child: Text(state.errorMessage)),
                                 );
                               } else {
                                 return SliverFillRemaining(
@@ -576,7 +524,6 @@ class _EditGroupState extends State<EditGroup> {
     );
   }
 }
-//------------------------------------------------------
 
 class _AddMembers extends StatelessWidget {
   const _AddMembers({required this.myContact, required this.groupData});
@@ -585,20 +532,14 @@ class _AddMembers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groupMemberIds = groupData.memberData
-        .map((e) => e.user.id)
-        .toSet(); // ← Set للبحث الأسرع
+    final groupMemberIds = groupData.memberData.map((e) => e.user.id).toSet(); // ← Set للبحث الأسرع
 
-    // 2️⃣ فلتر الأعضاء اللي مش موجودين
     final List<UserModel> restMembers = myContact
         .where((user) => !groupMemberIds.contains(user.id))
         .toList();
 
     return SliverList(
-      delegate: SliverChildBuilderDelegate(childCount: restMembers.length, (
-        context,
-        index,
-      ) {
+      delegate: SliverChildBuilderDelegate(childCount: restMembers.length, (context, index) {
         return BlocBuilder<SelectGroupMembersCubit, SelectGroupMembersState>(
           builder: (context, state) {
             final selectedMembers = context
@@ -615,9 +556,7 @@ class _AddMembers extends StatelessWidget {
                 value: selectedMembers,
 
                 onChanged: (value) {
-                  context.read<SelectGroupMembersCubit>().addMembers(
-                    user: restMembers[index],
-                  );
+                  context.read<SelectGroupMembersCubit>().addMembers(user: restMembers[index]);
                 },
                 activeColor: AppColors.primary,
                 checkColor: Colors.white,
@@ -630,10 +569,7 @@ class _AddMembers extends StatelessWidget {
                   text: restMembers[index].name ?? "",
                   style: AppTextStyles.headlineSmall,
                 ),
-                subtitle: CustomText(
-                  text: "Online",
-                  style: AppTextStyles.bodySmall,
-                ),
+                subtitle: CustomText(text: "Online", style: AppTextStyles.bodySmall),
                 secondary: CircleAvatar(
                   radius: 20,
                   child: ClipOval(
@@ -641,13 +577,9 @@ class _AddMembers extends StatelessWidget {
                       height: 100,
                       width: 100,
                       fit: BoxFit.fill,
-                      imageUrl:
-                          restMembers[index].image ??
-                          'https://i.pravatar.cc/150?img=3',
-                      placeholder: (context, url) => CupertinoActivityIndicator(
-                        color: Colors.white54,
-                        radius: 9,
-                      ),
+                      imageUrl: restMembers[index].image ?? 'https://i.pravatar.cc/150?img=3',
+                      placeholder: (context, url) =>
+                          CupertinoActivityIndicator(color: Colors.white54, radius: 9),
                       errorWidget: (context, url, error) => const Icon(
                         Icons.image_not_supported_outlined,
                         color: Colors.red,
@@ -657,9 +589,7 @@ class _AddMembers extends StatelessWidget {
                   ),
                 ),
 
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             );
           },
@@ -669,12 +599,8 @@ class _AddMembers extends StatelessWidget {
   }
 }
 
-//----------------------------------
 class _SaveChangesButton extends StatelessWidget {
-  const _SaveChangesButton({
-    required this.groupNameController,
-    required this.groupData,
-  });
+  const _SaveChangesButton({required this.groupNameController, required this.groupData});
 
   final TextEditingController groupNameController;
   final GroupModel groupData;
@@ -690,43 +616,31 @@ class _SaveChangesButton extends StatelessWidget {
           child: BlocBuilder<PickImageCubit, PickImageState>(
             builder: (context, state) {
               final imageFile = context.read<PickImageCubit>().imageFile;
-              return BlocBuilder<
-                SelectGroupMembersCubit,
-                SelectGroupMembersState
-              >(
+              return BlocBuilder<SelectGroupMembersCubit, SelectGroupMembersState>(
                 builder: (context, state) {
-                  final addedMembers = context
-                      .read<SelectGroupMembersCubit>()
-                      .selectedMembers;
+                  final addedMembers = context.read<SelectGroupMembersCubit>().selectedMembers;
 
                   return BlocBuilder<EditGroupDataCubit, EditGroupDataState>(
                     buildWhen: (prev, curr) =>
-                        curr is EditGroupDataLoading ||
-                        prev is EditGroupDataLoading,
+                        curr is EditGroupDataLoading || prev is EditGroupDataLoading,
                     builder: (context, state) {
                       final isLoading = state is EditGroupDataLoading;
                       return CustomButton(
-                        color:
-                            isEmpty && imageFile == null && addedMembers.isEmpty
+                        color: isEmpty && imageFile == null && addedMembers.isEmpty
                             ? AppColors.border
                             : null,
                         onPressed:
-                            (!isEmpty ||
-                                    imageFile != null ||
-                                    addedMembers.isNotEmpty) &&
-                                !isLoading
+                            (!isEmpty || imageFile != null || addedMembers.isNotEmpty) && !isLoading
                             ? () {
                                 final members = context
                                     .read<SelectGroupMembersCubit>()
                                     .selectedMembers;
-                                context
-                                    .read<EditGroupDataCubit>()
-                                    .editGroupData(
-                                      groupData: groupData,
-                                      name: groupNameController.text.trim(),
-                                      newImageFile: imageFile,
-                                      members: members,
-                                    );
+                                context.read<EditGroupDataCubit>().editGroupData(
+                                  groupData: groupData,
+                                  name: groupNameController.text.trim(),
+                                  newImageFile: imageFile,
+                                  members: members,
+                                );
                               }
                             : null,
                         raduis: 10,
@@ -736,10 +650,7 @@ class _SaveChangesButton extends StatelessWidget {
                             CustomText(text: "save"),
                             Gap(10),
                             isLoading
-                                ? CupertinoActivityIndicator(
-                                    color: Colors.grey,
-                                    radius: 10,
-                                  )
+                                ? CupertinoActivityIndicator(color: Colors.grey, radius: 10)
                                 : SizedBox.shrink(),
                           ],
                         ),

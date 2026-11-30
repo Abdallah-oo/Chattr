@@ -102,13 +102,13 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       children: [
                         TextSpan(
                           text: "Don't have an account? ",
-                          style: AppTextStyles.bodySmall, // النص العادي
+                          style: AppTextStyles.bodySmall,
                         ),
                         TextSpan(
                           text: "Sign Up",
                           style: AppTextStyles.labelLarge.copyWith(
                             color: AppColors.primary,
-                          ), // الجزء القابل للضغط
+                          ), 
                         ),
                       ],
                     ),

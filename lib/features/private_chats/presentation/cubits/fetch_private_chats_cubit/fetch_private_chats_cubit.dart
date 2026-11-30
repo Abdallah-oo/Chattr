@@ -30,29 +30,21 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
 
   List<PrivateChatModel> privateChatsCache = [];
 
-  // ─────────────────────────────────────────────────────────────────
   // FETCH CHATS
-  // ─────────────────────────────────────────────────────────────────
 
   Future<void> fetchPrivateChats() async {
-      if (privateChatsCache.isNotEmpty) {
+    if (privateChatsCache.isNotEmpty) {
       emit(FetchPrivateChatsSuccess(chats: List.from(privateChatsCache)));
-      // خليه يحدّث في الخلفية من غير loading
       await _fetchFromServer();
       return;
     }
     try {
       emit(FetchPrivateChatsloading());
 
-      // 1️⃣ Hive أولاً
       final localResult = await _repo.getLocalChats();
 
       if (localResult.isLeft()) {
-        emit(
-          FetchChatsFailure(
-            errorMessage: localResult.fold((l) => l, (_) => ''),
-          ),
-        );
+        emit(FetchChatsFailure(errorMessage: localResult.fold((l) => l, (_) => '')));
         return;
       } else {
         final r = localResult.fold((_) => <PrivateChatModel>[], (r) => r);
@@ -65,10 +57,8 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
         }
       }
 
-      // 2️⃣ Server
       await _fetchFromServer();
 
-      // 3️⃣ Realtime
       _listenToChatsChanges();
       _listenToFriendsPresence();
     } on AuthException catch (e) {
@@ -79,9 +69,7 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
       emit(FetchChatsFailure(errorMessage: '$e'));
     }
   }
-  // ─────────────────────────────────────────────────────────────────
   // FETCH FROM SERVER
-  // ─────────────────────────────────────────────────────────────────
 
   Future<void> _fetchFromServer() async {
     final result = await _repo.fetchChatsFromServer();
@@ -108,13 +96,8 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
       emit(FetchPrivateChatsSuccess(chats: List.from(privateChatsCache)));
     }
   }
-  // ─────────────────────────────────────────────────────────────────
-  // CORE — حمّل رسايل كل chat واحسب الـ unread count
-  // ─────────────────────────────────────────────────────────────────
 
-  Future<void> _loadMessagesAndUpdateUnread(
-    List<PrivateChatModel> chats,
-  ) async {
+  Future<void> _loadMessagesAndUpdateUnread(List<PrivateChatModel> chats) async {
     await Future.wait(
       chats.map((chat) async {
         if (chat.chatId == null) return;
@@ -126,40 +109,29 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
       final chatId = privateChatsCache[i].chatId;
       if (chatId == null) continue;
       final unread = fetchMessages.getUnreadCount(chatId);
-      debugPrint('🟡 _loadMessagesAndUpdateUnread: $chatId → $unread');
       privateChatsCache[i] = privateChatsCache[i].copyWith(unreadCount: unread);
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // UNREAD
-  // ─────────────────────────────────────────────────────────────────
 
   void refreshUnreadCount(String chatId) {
     final idx = privateChatsCache.indexWhere((c) => c.chatId == chatId);
     if (idx == -1) return;
     final unread = fetchMessages.getUnreadCount(chatId);
-    debugPrint('🔵 refreshUnreadCount: $chatId → $unread');
-    privateChatsCache[idx] = privateChatsCache[idx].copyWith(
-      unreadCount: unread,
-    );
+    privateChatsCache[idx] = privateChatsCache[idx].copyWith(unreadCount: unread);
 
     if (!isClosed) {
       emit(FetchPrivateChatsSuccess(chats: List.from(privateChatsCache)));
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  // FRIENDS PRESENCE — stream واحد لكل الـ friends
-  // ─────────────────────────────────────────────────────────────────
+  // FRIENDS PRESENCE — stream for each friend
 
   void _listenToFriendsPresence() {
     _presenceChannel?.unsubscribe();
 
-    final friendIds = privateChatsCache
-        .map((c) => c.friend?.id)
-        .whereType<String>()
-        .toList();
+    final friendIds = privateChatsCache.map((c) => c.friend?.id).whereType<String>().toList();
 
     if (friendIds.isEmpty) return;
 
@@ -174,9 +146,7 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
             if (updatedId == null) return;
             if (!friendIds.contains(updatedId)) return;
 
-            final idx = privateChatsCache.indexWhere(
-              (c) => c.friend?.id == updatedId,
-            );
+            final idx = privateChatsCache.indexWhere((c) => c.friend?.id == updatedId);
             if (idx == -1) return;
 
             final updatedFriend = privateChatsCache[idx].friend?.copyWith(
@@ -188,23 +158,17 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
 
             if (updatedFriend == null) return;
 
-            privateChatsCache[idx] = privateChatsCache[idx].copyWith(
-              friend: updatedFriend,
-            );
+            privateChatsCache[idx] = privateChatsCache[idx].copyWith(friend: updatedFriend);
 
             if (!isClosed) {
-              emit(
-                FetchPrivateChatsSuccess(chats: List.from(privateChatsCache)),
-              );
+              emit(FetchPrivateChatsSuccess(chats: List.from(privateChatsCache)));
             }
           },
         )
         .subscribe();
   }
- 
-  // ─────────────────────────────────────────────────────────────────
+
   // CHATS REALTIME
-  // ─────────────────────────────────────────────────────────────────
 
   void _listenToChatsChanges() {
     _privateChatsChannel?.unsubscribe();
@@ -216,9 +180,7 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
           schema: 'public',
           table: 'private_chats',
           callback: (payload) {
-            final chatId =
-                payload.newRecord['chat_id'] ?? payload.oldRecord['chat_id'];
-            debugPrint('📡 Realtime chats: $chatId');
+            payload.newRecord['chat_id'] ?? payload.oldRecord['chat_id'];
             _debouncedFetch();
           },
         )
@@ -230,11 +192,7 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
     _debounceTimer = Timer(const Duration(milliseconds: 300), _fetchFromServer);
   }
 
-
-
-  // ─────────────────────────────────────────────────────────────────
   // DISPOSE
-  // ─────────────────────────────────────────────────────────────────
 
   @override
   Future<void> close() {

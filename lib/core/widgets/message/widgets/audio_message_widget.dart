@@ -23,8 +23,7 @@ class AudioMessageWidget extends StatefulWidget {
   State<AudioMessageWidget> createState() => _AudioMessageWidgetState();
 }
 
-class _AudioMessageWidgetState extends State<AudioMessageWidget>
-    with TickerProviderStateMixin {
+class _AudioMessageWidgetState extends State<AudioMessageWidget> with TickerProviderStateMixin {
   late AudioPlayer _player;
   bool isPlaying = false;
   bool isLoading = true;
@@ -36,12 +35,12 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
   StreamSubscription? _stateSub;
   StreamSubscription? _durationSub;
 
-  // ✅ Animation controllers
+  //  Animation controllers
   late AnimationController _waveController;
   late AnimationController _playButtonController;
   late Animation<double> _playButtonScale;
 
-  //...........................................
+  // init audio
   Future<void> _initAudio() async {
     try {
       final content = widget.audioMessage.content;
@@ -92,6 +91,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
     }
   }
 
+  // cache audio
   Future<void> _downloadAndCache(String url, String messageId) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -119,10 +119,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
               messageId: messageId,
               localPath: localPath,
             )
-          : await HiveService.saveGroupMessageLocalPath(
-              messageId: messageId,
-              localPath: localPath,
-            );
+          : await HiveService.saveGroupMessageLocalPath(messageId: messageId, localPath: localPath);
     } catch (e) {
       if (!mounted) return;
       final message = e is http.ClientException
@@ -132,7 +129,6 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
     }
   }
 
-  //................................
   void _setupStreams() {
     _durationSub = _player.durationStream.listen((d) {
       if (!mounted) return;
@@ -161,9 +157,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
   }
 
   void _togglePlay() async {
-    _playButtonController.forward().then(
-      (_) => _playButtonController.reverse(),
-    );
+    _playButtonController.forward().then((_) => _playButtonController.reverse());
 
     if (isPlaying) {
       await _player.pause();
@@ -171,7 +165,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
         widget.audioMessage.messageId ?? widget.audioMessage.tempId,
       );
     } else {
-      // ✅ هيوقف أي player تاني تلقائياً
+      // automatically stop any played audio
       await AudioPlayerManager.instance.play(
         messageId: widget.audioMessage.messageId ?? widget.audioMessage.tempId,
         player: _player,
@@ -190,7 +184,6 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
     return "$min:$sec";
   }
 
-  //...........................................
   @override
   void initState() {
     super.initState();
@@ -205,9 +198,10 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
       duration: const Duration(milliseconds: 200),
     );
 
-    _playButtonScale = Tween<double>(begin: 1.0, end: 0.92).animate(
-      CurvedAnimation(parent: _playButtonController, curve: Curves.easeOut),
-    );
+    _playButtonScale = Tween<double>(
+      begin: 1.0,
+      end: 0.92,
+    ).animate(CurvedAnimation(parent: _playButtonController, curve: Curves.easeOut));
 
     _player = AudioPlayer();
 
@@ -217,8 +211,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
 
     final content = widget.audioMessage.content;
 
-    // ✅ لو local file أو عنده localPath في الـ message - مش محتاج loading
-    // لو URL بس - loading
+    // only loading if url
     isLoading =
         !content.startsWith('/') &&
         widget.audioMessage.localPath == null &&
@@ -252,7 +245,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ✅ زرار التشغيل مع animation
+        // paly button
         ScaleTransition(
           scale: _playButtonScale,
           child: GestureDetector(
@@ -263,26 +256,16 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.2),
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.5),
-                  width: 1.5,
-                ),
+                border: Border.all(color: Colors.white.withOpacity(0.5), width: 1.5),
               ),
               child: Center(
                 child: hasError
-                    ? const Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 22,
-                      )
+                    ? const Icon(Icons.error_outline, color: Colors.red, size: 22)
                     : isLoading
                     ? SizedBox(
                         width: 10,
                         height: 10,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                       )
                     : AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
@@ -299,18 +282,14 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
         ),
 
         Gap(12),
-
-        // ✅ الوسط - موجات + progress + وقت
         SizedBox(
           width: waveFormWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ✅ Waveform + progress
               SizedBox(
                 height: 35,
-
                 child: AnimatedBuilder(
                   animation: _waveController,
                   builder: (context, _) {
@@ -327,19 +306,11 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget>
               ),
 
               Gap(5),
-
-              // ✅ الوقت
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CustomText(
-                    text: formatTime(position),
-                    style: AppTextStyles.bodySmall,
-                  ),
-                  CustomText(
-                    text: formatTime(duration),
-                    style: AppTextStyles.bodySmall,
-                  ),
+                  CustomText(text: formatTime(position), style: AppTextStyles.bodySmall),
+                  CustomText(text: formatTime(duration), style: AppTextStyles.bodySmall),
                 ],
               ),
             ],

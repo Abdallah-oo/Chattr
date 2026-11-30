@@ -91,7 +91,7 @@ class PrivateMessageModel {
   @HiveField(10)
   final UserModel? sender;
 
-  @HiveField(11) // ← جديد
+  @HiveField(11)
   final String? localPath;
   @HiveField(12)
   final int? mediaDuration;
@@ -117,7 +117,7 @@ class PrivateMessageModel {
     return PrivateMessageModel(
       tempId:
           json['temp_id'] ??
-          const Uuid().v4(), // لو ما في temp_id، نولد واحد جديد
+          const Uuid().v4(),
       messageId: json['message_id'],
       chatId: json['chat_id'],
       senderId: json['sender_id'],
@@ -129,7 +129,7 @@ class PrivateMessageModel {
       createdAt: DateTime.parse(json['created_at']),
       isDeleted: json['is_deleted'] ?? false,
       read: json['read'] ?? false,
-      sender: null, // لاحقًا تحط بيانات UserModel لو متاحة
+      sender: null, 
     );
   }
 

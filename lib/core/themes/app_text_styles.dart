@@ -2,7 +2,7 @@ import 'package:chattr/core/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
 abstract class AppTextStyles {
-  // ===================== Display =====================
+  //  Display
 
   static const TextStyle displayLarge = TextStyle(
     fontSize: 32,
@@ -20,7 +20,7 @@ abstract class AppTextStyles {
     letterSpacing: -0.3,
   );
 
-  // ===================== Headlines =====================
+  //  Headlines
 
   static const TextStyle headlineLarge = TextStyle(
     fontSize: 24,
@@ -43,7 +43,7 @@ abstract class AppTextStyles {
     height: 1.4,
   );
 
-  // ===================== Body =====================
+  //  Body
 
   static const TextStyle bodyLarge = TextStyle(
     fontSize: 16,
@@ -66,7 +66,7 @@ abstract class AppTextStyles {
     height: 1.4,
   );
 
-  // ===================== Labels =====================
+  //  Labels
 
   static const TextStyle labelLarge = TextStyle(
     fontSize: 14,
@@ -82,7 +82,7 @@ abstract class AppTextStyles {
     letterSpacing: 0.2,
   );
 
-  // ===================== Buttons =====================
+  //  Buttons
 
   static const TextStyle buttonLarge = TextStyle(
     fontSize: 16,
@@ -96,7 +96,7 @@ abstract class AppTextStyles {
     color: Colors.white,
   );
 
-  // ===================== Inputs =====================
+  //  Inputs
 
   static const TextStyle hint = TextStyle(
     fontSize: 14,
@@ -104,7 +104,7 @@ abstract class AppTextStyles {
     color: AppColors.textHint,
   );
 
-  // ===================== Status =====================
+  //  Status 
 
   static const TextStyle error = TextStyle(
     fontSize: 13,

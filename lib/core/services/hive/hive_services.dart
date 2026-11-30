@@ -6,8 +6,6 @@ import 'package:chattr/features/private_chats/data/models/private_chat_model.dar
 import 'package:chattr/features/private_chats/data/models/private_message_model.dart';
 import 'package:hive/hive.dart';
 
-
-
 class HiveService {
   static const String userBoxName = 'users';
   static const String privateChatsBoxName = 'privateChats';
@@ -15,7 +13,7 @@ class HiveService {
   static const String groupsBoxName = 'groups';
   static const String groupsMessagesBoxName = 'groupMessages';
 
-  /// ---------------- USERS ----------------
+  ///  USERS
   static Future<void> saveUser(UserModel user) async {
     final box = Hive.box<UserModel>('users');
     await box.put(user.id, user);
@@ -41,12 +39,13 @@ class HiveService {
     return box.values.toList();
   }
 
-  //--------------- PRIVATE CHATS ----------------
+  // PRIVATE CHATS
   static Future<void> savePrivateChat(PrivateChatModel chat) async {
     final box = Hive.box<PrivateChatModel>(privateChatsBoxName);
     await box.put(chat.chatId, chat);
   }
-    static Future<PrivateChatModel?> getPrivateChat(String chatId) async {
+
+  static Future<PrivateChatModel?> getPrivateChat(String chatId) async {
     final box = Hive.box<PrivateChatModel>(privateChatsBoxName);
     return box.get(chatId);
   }
@@ -69,8 +68,8 @@ class HiveService {
     await box.clear();
   }
 
- //----------------Private Messages ----------------
-   static Future<void> savePrivateMessage(PrivateMessageModel message) async {
+  //Private Messages
+  static Future<void> savePrivateMessage(PrivateMessageModel message) async {
     final box = Hive.box<PrivateMessageModel>(privateMessageBoxName);
     final key = message.messageId ?? message.tempId;
     await box.put(key, message);
@@ -92,9 +91,7 @@ class HiveService {
     return messages.sublist(messages.length - limit);
   }
 
-  static Future<PrivateMessageModel?> getPrivateMessage(
-    String messageId,
-  ) async {
+  static Future<PrivateMessageModel?> getPrivateMessage(String messageId) async {
     final box = Hive.box<PrivateMessageModel>(privateMessageBoxName);
     return box.get(messageId);
   }
@@ -110,22 +107,20 @@ class HiveService {
     await box.put(messageId, msg.copyWith(localPath: localPath));
   }
 
-  /// جيب الـ local path
   static Future<String?> getPrivateMessageLocalPath(String messageId) async {
     final box = Hive.box<PrivateMessageModel>(privateMessageBoxName);
     final msg = box.get(messageId);
     return msg?.localPath;
   }
 
- //--------------- group chats ----------------
+  // group chats
 
-
-   static Future<void> saveGroup(GroupModel group) async {
+  static Future<void> saveGroup(GroupModel group) async {
     final box = Hive.box<GroupModel>(groupsBoxName);
     await box.put(group.id, group);
   }
 
-    static Future<GroupModel?> getGroup(String groupId) async {
+  static Future<GroupModel?> getGroup(String groupId) async {
     final box = Hive.box<GroupModel>(groupsBoxName);
     return box.get(groupId);
   }
@@ -148,7 +143,7 @@ class HiveService {
     await box.clear();
   }
 
-  //--------------- group messages ----------------
+  // group messages
   static Future<void> saveGroupMessage(GroupMessageModel message) async {
     final box = Hive.box<GroupMessageModel>(groupsMessagesBoxName);
     final key = message.messageId ?? message.tempId;
@@ -160,10 +155,7 @@ class HiveService {
     await box.delete(key);
   }
 
-  static Future<List<GroupMessageModel>> getGroupMessages(
-    String groupId, {
-    int limit = 30,
-  }) async {
+  static Future<List<GroupMessageModel>> getGroupMessages(String groupId, {int limit = 30}) async {
     final box = Hive.box<GroupMessageModel>(groupsMessagesBoxName);
     final messages = box.values.where((m) => m.groupId == groupId).toList();
     messages.sort((a, b) => a.createdAt.compareTo(b.createdAt));
@@ -187,14 +179,13 @@ class HiveService {
     await box.put(messageId, msg.copyWith(localPath: localPath));
   }
 
-  /// جيب الـ local path
   static Future<String?> getGroupMessageLocalPath(String messageId) async {
     final box = Hive.box<GroupMessageModel>(groupsMessagesBoxName);
     final msg = box.get(messageId);
     return msg?.localPath;
   }
 
-  /// ---------------- Clear All ----------------
+  ///  Clear All
 
   static Future<void> clearAll() async {
     await Hive.box<UserModel>(userBoxName).clear();

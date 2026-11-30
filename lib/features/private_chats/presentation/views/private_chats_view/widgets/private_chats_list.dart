@@ -22,25 +22,20 @@ class PrivateChatsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<FetchPrivateChatsCubit, FetchPrivateChatsState>(
-        buildWhen: (prev, curr) {
-        // متبنيش على loading لو في chats موجودة قبل كده
-        if (curr is FetchPrivateChatsloading &&
-            prev is FetchPrivateChatsSuccess) {
+      buildWhen: (prev, curr) {
+        if (curr is FetchPrivateChatsloading && prev is FetchPrivateChatsSuccess) {
           return false;
         }
         return true;
       },
       builder: (context, state) {
         if (state is FetchPrivateChatsSuccess) {
-          final currentUser = context
-              .select<FetchCurrentUserDataCubit, UserModel?>(
-                (cubit) => cubit.currentUser,
-              );
+          final currentUser = context.select<FetchCurrentUserDataCubit, UserModel?>(
+            (cubit) => cubit.currentUser,
+          );
 
           if (currentUser == null) {
-            return const SliverFillRemaining(
-              child: Center(child: CupertinoActivityIndicator()),
-            );
+            return const SliverFillRemaining(child: Center(child: CupertinoActivityIndicator()));
           }
 
           final privateChats = state.chats;
@@ -48,10 +43,7 @@ class PrivateChatsList extends StatelessWidget {
           if (privateChats.isEmpty) {
             return const SliverFillRemaining(
               child: Center(
-                child: CustomText(
-                  text: '💬 No chats yet',
-                  style: AppTextStyles.headlineMedium,
-                ),
+                child: CustomText(text: '💬 No chats yet', style: AppTextStyles.headlineMedium),
               ),
             );
           }
@@ -62,9 +54,7 @@ class PrivateChatsList extends StatelessWidget {
 
               return SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  childCount: isSearchActive
-                      ? state.filteredList.length
-                      : privateChats.length,
+                  childCount: isSearchActive ? state.filteredList.length : privateChats.length,
                   (context, index) {
                     final chat = isSearchActive
                         ? state.filteredList[index] as PrivateChatModel
@@ -84,66 +74,44 @@ class PrivateChatsList extends StatelessWidget {
         if (state is FetchChatsFailure) {
           return SliverFillRemaining(
             child: Center(
-              child: CustomText(
-                text: state.errorMessage,
-                style: AppTextStyles.bodySmall,
-              ),
+              child: CustomText(text: state.errorMessage, style: AppTextStyles.bodySmall),
             ),
           );
         }
 
         return SliverFillRemaining(
-          child: Center(
-            child: CupertinoActivityIndicator(color: Colors.grey, radius: 12),
-          ),
+          child: Center(child: CupertinoActivityIndicator(color: Colors.grey, radius: 12)),
         );
       },
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // SINGLE CHAT ITEM — widget منفصل عشان الـ rebuild يكون isolated
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _ChatListItem extends StatelessWidget {
-  const _ChatListItem({
-    super.key,
-    required this.chat,
-    required this.currentUser,
-  });
+  const _ChatListItem({super.key, required this.chat, required this.currentUser});
 
   final PrivateChatModel chat;
   final UserModel currentUser;
 
   @override
   Widget build(BuildContext context) {
-    final privateChatParams = PrivateChatParams(
-      chatData: chat,
-      curruntUser: currentUser,
-   
-    );
+    final privateChatParams = PrivateChatParams(chatData: chat, curruntUser: currentUser);
 
     return GestureDetector(
-      onTap: () =>
-          context.push(Routes.privateChatsBody, extra: privateChatParams),
+      onTap: () => context.push(Routes.privateChatsBody, extra: privateChatParams),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 15),
         child: Row(
           children: [
-            _ChatAvatar(
-              imageUrl: chat.friend?.image,
-              isOnline: chat.friend?.isOnLine ?? false,
-            ),
+            _ChatAvatar(imageUrl: chat.friend?.image, isOnline: chat.friend?.isOnLine ?? false),
             const Gap(20),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomText(
-                    text: chat.friend?.name ?? '',
-                    style: AppTextStyles.bodyMedium,
-                  ),
+                  CustomText(text: chat.friend?.name ?? '', style: AppTextStyles.bodyMedium),
                   const Gap(4),
                   _LastMessageText(
                     message: chat.lastMessage ?? '',
@@ -162,9 +130,7 @@ class _ChatListItem extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // LAST MESSAGE TEXT
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _LastMessageText extends StatelessWidget {
   const _LastMessageText({
@@ -183,7 +149,7 @@ class _LastMessageText extends StatelessWidget {
   Widget build(BuildContext context) {
     if (message.isEmpty) {
       return const CustomText(
-       style:  TextStyle(color: Colors.grey, fontSize: 10),
+        style: TextStyle(color: Colors.grey, fontSize: 10),
         text: '💬 Start your first conversation',
       );
     }
@@ -210,9 +176,7 @@ class _LastMessageText extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // AVATAR
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _ChatAvatar extends StatelessWidget {
   const _ChatAvatar({required this.imageUrl, required this.isOnline});

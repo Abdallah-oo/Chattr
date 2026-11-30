@@ -7,8 +7,8 @@ import 'package:chattr/core/services/supabase/supabase_error.dart';
 import 'package:chattr/features/auth/data/models/user_model.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 part 'fetch_current_user_data_state.dart';
 
 class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
@@ -28,17 +28,11 @@ class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
   UserModel? currentUser;
   Timer? _heartbeatTimer;
 
-  // ─────────────────────────────────────────────────────────────────
   // FETCH
-  // ─────────────────────────────────────────────────────────────────
-
   Future<void> fetchCurruntUserData() async {
     emit(FetchCurrentUserDataLoading());
     try {
-      final response = await _crud.getById(
-        table: 'messenger_users',
-        id: _auth.currentUser!.id,
-      );
+      final response = await _crud.getById(table: 'messenger_users', id: _auth.currentUser!.id);
 
       currentUser = UserModel.fromJson(response);
       emit(FetchCurrentUserDataSuccess());
@@ -53,10 +47,7 @@ class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // PRESENCE
-  // ─────────────────────────────────────────────────────────────────
-
   void _initPresence() {
     WidgetsBinding.instance.addObserver(this);
     _setOnline(true);
@@ -72,7 +63,6 @@ class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
         break;
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
-        // شيلنا inactive عشان بيحصل من غير ما الـ app يروح الخلفية فعلاً
         _setOnline(false);
         _stopHeartbeat();
         break;
@@ -85,25 +75,15 @@ class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
     final id = _auth.currentUser?.id;
     if (id == null) return;
 
-    try {
-      await _client
-          .from('messenger_users')
-          .update({
-            'is_online': isOnline,
-            'last_seen': DateTime.now().toIso8601String(),
-          })
-          .eq('id', id);
-    } catch (e) {
-      debugPrint('❌ _setOnline: $e');
-    }
+    await _client
+        .from('messenger_users')
+        .update({'is_online': isOnline, 'last_seen': DateTime.now().toIso8601String()})
+        .eq('id', id);
   }
 
   void _startHeartbeat() {
     _stopHeartbeat();
-    _heartbeatTimer = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => _setOnline(true),
-    );
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 30), (_) => _setOnline(true));
   }
 
   void _stopHeartbeat() {
@@ -111,15 +91,12 @@ class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
     _heartbeatTimer = null;
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // DISPOSE
-  // ─────────────────────────────────────────────────────────────────
-
   @override
   Future<void> close() async {
     _stopHeartbeat();
     WidgetsBinding.instance.removeObserver(this);
-    await _setOnline(false); // await عشان يخلص قبل الـ dispose
+    await _setOnline(false);
     return super.close();
   }
 }

@@ -144,7 +144,7 @@ class _GroupMessagesViewAppbar extends StatelessWidget
                                 showModalBottomSheet(
                                   context: context,
                                   isScrollControlled:
-                                      true, // مهم علشان ياخد مساحة كبيرة
+                                      true, 
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.vertical(
                                       top: Radius.circular(20),

@@ -75,7 +75,7 @@ class _ContactsViewBodyState extends State<ContactsViewBody> {
   }
 }
 
-// ─── Search Field ───────────────────────────────────────────────
+//  Search Field
 class _SearchField extends StatelessWidget {
   const _SearchField({required this.controller, required this.contacts});
 
@@ -114,7 +114,7 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-// ─── Contacts List ───────────────────────────────────────────────
+//  Contacts List 
 class _ContactsList extends StatelessWidget {
   const _ContactsList({required this.contacts});
 

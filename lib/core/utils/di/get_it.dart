@@ -42,13 +42,9 @@ final getIt = GetIt.instance;
 
 void setUpGetIt() {
   //client manager
-  getIt.registerLazySingleton<SupabaseClientManager>(
-    () => SupabaseClientManager(),
-  );
+  getIt.registerLazySingleton<SupabaseClientManager>(() => SupabaseClientManager());
   //auth services
-  getIt.registerLazySingleton<AuthService>(
-    () => AuthService(getIt<SupabaseClientManager>()),
-  );
+  getIt.registerLazySingleton<AuthService>(() => AuthService(getIt<SupabaseClientManager>()));
   //crud services
   getIt.registerLazySingleton<SupabaseCrudServices>(
     () => SupabaseCrudServices(getIt<SupabaseClientManager>()),
@@ -81,24 +77,15 @@ void setUpGetIt() {
   );
   //Fetch Contacts repo
   getIt.registerLazySingleton<FetchContactsRepo>(
-    () => FetchContactsRepoImpl(
-      getIt<SupabaseClientManager>(),
-      getIt<SupabaseCrudServices>(),
-    ),
+    () => FetchContactsRepoImpl(getIt<SupabaseClientManager>(), getIt<SupabaseCrudServices>()),
   );
   //add friend repo
   getIt.registerLazySingleton<AddFriendRepo>(
-    () => AddFriendRepoImpl(
-      getIt<SupabaseCrudServices>(),
-      getIt<SupabaseClientManager>(),
-    ),
+    () => AddFriendRepoImpl(getIt<SupabaseCrudServices>(), getIt<SupabaseClientManager>()),
   );
   //fetch private chats repo
   getIt.registerLazySingleton<FetchPrivateChatRepo>(
-    () => FetchPrivateChatRepoImpl(
-      getIt<AuthService>(),
-      getIt<SupabaseClientManager>(),
-    ),
+    () => FetchPrivateChatRepoImpl(getIt<AuthService>(), getIt<SupabaseClientManager>()),
   );
   //fetch private messages repo
   getIt.registerLazySingleton<FetchPrivateMessagesRepo>(
@@ -131,7 +118,6 @@ void setUpGetIt() {
       fetchMessages: getIt<FetchPrivateMessagesCubit>(),
       repo: getIt<FetchPrivateChatRepo>(),
     );
-    // setChatsCubit هنا مرة واحدة
     getIt<FetchPrivateMessagesCubit>().setChatsCubit(chatsCubit);
     return chatsCubit;
   });
@@ -143,10 +129,8 @@ void setUpGetIt() {
   );
   //create group repo
   getIt.registerLazySingleton<CreateGroupRepo>(
-    () => CreateGroupRepoImpl(
-      crud: getIt<SupabaseCrudServices>(),
-      storage: getIt<SupabaseStorage>(),
-    ),
+    () =>
+        CreateGroupRepoImpl(crud: getIt<SupabaseCrudServices>(), storage: getIt<SupabaseStorage>()),
   );
 
   //delete member repo
@@ -168,9 +152,7 @@ void setUpGetIt() {
   );
   // fetch group messages repo
   getIt.registerLazySingleton<FetchGroupMessagesRepo>(
-    () => FetchGroupMessagesRepoImpl(
-      clientManager: getIt<SupabaseClientManager>(),
-    ),
+    () => FetchGroupMessagesRepoImpl(clientManager: getIt<SupabaseClientManager>()),
   );
 
   //send group message repo

@@ -5,8 +5,6 @@ import 'package:chattr/features/private_chats/data/models/private_chat_model.dar
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// بياخد الـ unreadCount من الـ PrivateChatModel مباشرة —
-/// مش محتاج BlocBuilder خالص
 class UnreadCountBadge extends StatelessWidget {
   const UnreadCountBadge({super.key, required this.chat});
 
@@ -14,7 +12,6 @@ class UnreadCountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final count = chat.unreadCount;
 
     if (count == 0) {
@@ -32,12 +29,9 @@ class UnreadCountBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(10),
-      ),
+      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
       child: CustomText(
-       style: AppTextStyles.bodySmall,
+        style: AppTextStyles.bodySmall,
         text: count > 99 ? '99+' : '$count',
         align: TextAlign.center,
       ),
