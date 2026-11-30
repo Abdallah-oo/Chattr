@@ -3,7 +3,6 @@ import 'package:chattr/core/themes/app_text_styles.dart';
 import 'package:chattr/core/widgets/custom_text.dart';
 import 'package:flutter/material.dart';
 
-
 class CustomSnackBar {
   static void show(
     BuildContext context, {
@@ -14,14 +13,13 @@ class CustomSnackBar {
     Duration duration = const Duration(seconds: 3),
     SnackBarAction? action,
   }) {
-    final SnackBar snackBar =
-     SnackBar(
+    final SnackBar snackBar = SnackBar(
       content: Row(
         children: [
           if (icon != null) Icon(icon, color: Colors.white, size: 22),
           if (icon != null) const SizedBox(width: 10),
           Expanded(
-            child: CustomText(text: message, style: AppTextStyles.bodyMedium,maxLines: 2,),
+            child: CustomText(text: message, style: AppTextStyles.bodyMedium, maxLines: 2),
           ),
         ],
       ),
@@ -34,9 +32,7 @@ class CustomSnackBar {
       elevation: 6,
     );
 
-    ScaffoldMessenger.of(
-        Navigator.of(context, rootNavigator: true).overlay!.context,
-      )
+    ScaffoldMessenger.of(Navigator.of(context, rootNavigator: true).overlay!.context)
       ..hideCurrentSnackBar()
       ..showSnackBar(snackBar);
   }
@@ -52,11 +48,7 @@ class CustomSnackBar {
   }
 
   ///Error SnackBar
-  static void error(
-    BuildContext context,
-    String message, {
-    EdgeInsetsGeometry? padding,
-  }) {
+  static void error(BuildContext context, String message, {EdgeInsetsGeometry? padding}) {
     show(
       context,
       message: message,

@@ -63,9 +63,9 @@ extension MessageTypeToJson on GroupMessageType {
 class GroupMessageModel {
   @HiveField(0)
   final String tempId;
-  @HiveField(1) // UI only
+  @HiveField(1)
   final String? messageId;
-  @HiveField(2) // server
+  @HiveField(2)
   final GroupMessageStatus status;
   @HiveField(3)
   final String groupId;
@@ -83,7 +83,7 @@ class GroupMessageModel {
   final bool isDeleted;
   @HiveField(10)
   final UserModel? sender;
-  @HiveField(11) // ← جديد
+  @HiveField(11)
   final String? localPath;
 
   GroupMessageModel({
@@ -104,7 +104,7 @@ class GroupMessageModel {
 
   factory GroupMessageModel.fromJson(Map<String, dynamic> json) {
     return GroupMessageModel(
-      tempId: json['temp_id'], // مؤقت للـ replace فقط
+      tempId: json['temp_id'], 
       messageId: json['message_id'],
       status: GroupMessageStatus.sent,
       groupId: json['group_id'],

@@ -9,18 +9,11 @@ abstract interface class FetchGroupsRepo {
     List<String> groupIds,
   );
 
-  Future<Either<SupabaseError, List<Map<String, dynamic>>>> fetchGroupsData(
-    List<String> groupIds,
-  );
+  Future<Either<SupabaseError, List<Map<String, dynamic>>>> fetchGroupsData(List<String> groupIds);
 
-  Future<Either<SupabaseError, Map<String, int>>> fetchUnreadCounts(
-    String userId,
-  );
+  Future<Either<SupabaseError, Map<String, int>>> fetchUnreadCounts(String userId);
 
-  // ─── Hive ───────────────────────────────────────────────────────
   Future<Either<SupabaseError, List<GroupModel>>> getLocalGroups();
 
-  Future<Either<SupabaseError, Unit>> saveGroupsLocally(
-    List<GroupModel> groups,
-  );
+  Future<Either<SupabaseError, Unit>> saveGroupsLocally(List<GroupModel> groups);
 }

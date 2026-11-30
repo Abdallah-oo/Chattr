@@ -14,25 +14,19 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 class EditGroupMessageButtomSheet extends StatefulWidget {
-  const EditGroupMessageButtomSheet({
-    super.key,
-    required this.message,
-    required this.chatId,
-  });
+  const EditGroupMessageButtomSheet({super.key, required this.message, required this.chatId});
   final dynamic message;
   final String chatId;
 
   @override
-  EditGroupMessageButtomSheetState createState() =>
-      EditGroupMessageButtomSheetState();
+  EditGroupMessageButtomSheetState createState() => EditGroupMessageButtomSheetState();
 }
 
-class EditGroupMessageButtomSheetState
-    extends State<EditGroupMessageButtomSheet> {
+class EditGroupMessageButtomSheetState extends State<EditGroupMessageButtomSheet> {
   late TextEditingController controller;
   void _editmessage() {
-    if(widget.message is GroupMessageModel){
-          final List<GroupMessageModel> selected = context
+    if (widget.message is GroupMessageModel) {
+      final List<GroupMessageModel> selected = context
           .read<SelectMessagesCubit>()
           .selectedMessages
           .cast<GroupMessageModel>();
@@ -41,9 +35,8 @@ class EditGroupMessageButtomSheetState
         message: selected[0],
         content: controller.text.trim(),
       );
-
-    }else{
-          final List<PrivateMessageModel> selected = context
+    } else {
+      final List<PrivateMessageModel> selected = context
           .read<SelectMessagesCubit>()
           .selectedMessages
           .cast<PrivateMessageModel>();
@@ -52,7 +45,6 @@ class EditGroupMessageButtomSheetState
         message: selected[0],
         content: controller.text.trim(),
       );
-
     }
 
     context.read<SelectMessagesCubit>().clearSelection();
@@ -68,7 +60,7 @@ class EditGroupMessageButtomSheetState
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom, // علشان الكيبورد
+        bottom: MediaQuery.of(context).viewInsets.bottom,
         left: 16,
         right: 16,
         top: 20,
@@ -77,10 +69,7 @@ class EditGroupMessageButtomSheetState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CustomText(
-              text: "Edit Message",
-              style: AppTextStyles.headlineSmall,
-            ),
+            CustomText(text: "Edit Message", style: AppTextStyles.headlineSmall),
             Gap(5),
             CustomTextField(
               hint: "",
@@ -95,8 +84,7 @@ class EditGroupMessageButtomSheetState
               valueListenable: controller,
               builder: (context, value, child) {
                 final bool isChanged =
-                    value.text.trim() != widget.message.content &&
-                    value.text.trim().isNotEmpty;
+                    value.text.trim() != widget.message.content && value.text.trim().isNotEmpty;
                 return CustomButton(
                   onPressed: isChanged
                       ? () {
@@ -108,7 +96,7 @@ class EditGroupMessageButtomSheetState
                   raduis: 10,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [CustomText( text: "SAVE",style: AppTextStyles.headlineSmall,)],
+                    children: [CustomText(text: "SAVE", style: AppTextStyles.headlineSmall)],
                   ),
                 );
               },

@@ -85,9 +85,7 @@ class _SignupViewBodyState extends State<SignupViewBody> {
                     keyboardType: TextInputType.text,
                     prefixIcon: const Icon(CupertinoIcons.lock),
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        isVisible ? Icons.visibility : Icons.visibility_off,
-                      ),
+                      icon: Icon(isVisible ? Icons.visibility : Icons.visibility_off),
                       onPressed: () => _isPasswordVisible.value = !isVisible,
                     ),
                     secure: !isVisible,
@@ -115,13 +113,13 @@ class _SignupViewBodyState extends State<SignupViewBody> {
                       children: [
                         TextSpan(
                           text: "Already have An Account ? ",
-                          style: AppTextStyles.bodySmall, // النص العادي
+                          style: AppTextStyles.bodySmall,
                         ),
                         TextSpan(
                           text: "Login",
                           style: AppTextStyles.labelLarge.copyWith(
                             color: AppColors.primary,
-                          ), // الجزء القابل للضغط
+                          ), 
                         ),
                       ],
                     ),
@@ -169,9 +167,7 @@ class _SignupButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
-        final isLoading =
-            state.status == AuthStatus.loading &&
-            state.action == AuthAction.signup;
+        final isLoading = state.status == AuthStatus.loading && state.action == AuthAction.signup;
         return CustomButton(
           onPressed: isLoading ? null : () => _signup(context),
 
@@ -183,11 +179,7 @@ class _SignupButton extends StatelessWidget {
               Gap(10),
               if (isLoading) ...[
                 const Gap(11),
-                CupertinoActivityIndicator(
-                  animating: true,
-                  color: Colors.white,
-                  radius: 10,
-                ),
+                CupertinoActivityIndicator(animating: true, color: Colors.white, radius: 10),
               ],
             ],
           ),

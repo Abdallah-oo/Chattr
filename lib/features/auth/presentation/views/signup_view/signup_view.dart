@@ -1,5 +1,4 @@
 import 'package:chattr/core/helpers/snack_bar.dart';
-import 'package:chattr/core/routing/router_models.dart';
 import 'package:chattr/core/routing/routes.dart';
 import 'package:chattr/features/auth/presentation/cubits/auth_cubit/auth_cubit.dart';
 import 'package:chattr/features/auth/presentation/views/signup_view/signup_view_body.dart';

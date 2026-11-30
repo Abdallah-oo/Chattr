@@ -13,7 +13,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 class AddContactBottomSheet extends StatefulWidget {
-  const AddContactBottomSheet({super.key}); // ← شيلنا required this.context
+  const AddContactBottomSheet({super.key});
 
   @override
   State<AddContactBottomSheet> createState() => _AddContactBottomSheetState();
@@ -45,7 +45,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
             CustomSnackBar.error(
               context,
               state.errorMessage,
-            ); // ← context مش widget.context
+            ); 
             context.pop();
           }
           if (state is AddToContactsSuccess) {

@@ -64,14 +64,13 @@ class DownloadImageCubit extends Cubit<DownloadImageState> {
         return;
       }
 
-      /// ✅ Check Permission
+      /// Check Permission
       final permissionStatus = await _checkGalleryPermission();
 
       if (permissionStatus == GalleryPermissionStatus.permanentlyDenied) {
         emit(
           DownloadImagefailure(
-            errorMessage:
-                "Permission permanently denied. Please enable it in Settings",
+            errorMessage: "Permission permanently denied. Please enable it in Settings",
           ),
         );
         return;
@@ -85,17 +84,15 @@ class DownloadImageCubit extends Cubit<DownloadImageState> {
       }
 
       final tempDir = await getTemporaryDirectory();
-      final filePath =
-          '${tempDir.path}/image_${DateTime.now().millisecondsSinceEpoch}.jpg';
-
+      final filePath = '${tempDir.path}/image_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       if (imageUrl.startsWith('/')) {
         emit(DownloadImageLoading(progress: 0));
         await Gal.putImage(imageUrl);
         emit(DownloadImageSucess());
         return;
-      }  
-      
+      }
+
       await _dio.download(
         imageUrl,
         filePath,
@@ -106,7 +103,6 @@ class DownloadImageCubit extends Cubit<DownloadImageState> {
           }
         },
       );
-  
 
       final file = File(filePath);
       if (!file.existsSync()) {

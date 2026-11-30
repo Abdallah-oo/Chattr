@@ -1,8 +1,7 @@
-// ✅ Dashed ring painter
 import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
+//Dashed ring painter
 class DashedRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

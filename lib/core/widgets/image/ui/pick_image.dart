@@ -1,14 +1,12 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chattr/core/cubits/pick_image/pick_image_cubit.dart';
 import 'package:chattr/core/themes/app_colors.dart';
 import 'package:chattr/core/widgets/image/widgets/image_source_bottom.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 const _kAvatarRadius = 45.0;
-const _kFallbackAvatarUrl =
-    'https://uxwing.com/wp-content/themes/uxwing/download/peoples-avatars/default-avatar-profile-picture-male-icon.png';
+// const _kFallbackAvatarUrl =
+//     'https://uxwing.com/wp-content/themes/uxwing/download/peoples-avatars/default-avatar-profile-picture-male-icon.png';
 
 class PickImageWidget extends StatelessWidget {
   const PickImageWidget({
@@ -38,10 +36,7 @@ class PickImageWidget extends StatelessWidget {
             right: -10,
             bottom: -10,
             child: _CameraButton(
-              onTap: () => ImageSourceBottomSheet.show(
-                context,
-                cropForProfile: isProfile,
-              ),
+              onTap: () => ImageSourceBottomSheet.show(context, cropForProfile: isProfile),
             ),
           ),
       ],
@@ -55,13 +50,11 @@ class PickImageWidget extends StatelessWidget {
       return _LocalImage(file: imageFile, radius: _kAvatarRadius);
     }
 
-    return _NetworkImage(imageUrl: defaultImageUrl ?? _kFallbackAvatarUrl);
+    return Icon(Icons.add_photo_alternate_outlined);
   }
 }
 
-// ──────────────────────────────────────────────
-// Private Sub-Widgets
-// ──────────────────────────────────────────────
+// _widgets
 
 class _AvatarContainer extends StatelessWidget {
   const _AvatarContainer({required this.radius, required this.child});
@@ -100,39 +93,32 @@ class _AvatarContainer extends StatelessWidget {
   }
 }
 
-class _NetworkImage extends StatelessWidget {
-  const _NetworkImage({required this.imageUrl});
+// class _NetworkImage extends StatelessWidget {
+//   const _NetworkImage({required this.imageUrl});
 
-  final String imageUrl;
+//   final String imageUrl;
 
-  @override
-  Widget build(BuildContext context) {
-    return CachedNetworkImage(
-      imageUrl: imageUrl,
-      fit: BoxFit.cover,
-      placeholder: (_, _) => const Center(
-        child: CupertinoActivityIndicator(color: Colors.white54, radius: 9),
-      ),
-      errorWidget: (_, _, _) =>
-          const Icon(Icons.person_sharp, color: Colors.grey, size: 42),
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return CachedNetworkImage(
+//       imageUrl: imageUrl,
+//       fit: BoxFit.cover,
+//       placeholder: (_, _) =>
+//           const Center(child: CupertinoActivityIndicator(color: Colors.white54, radius: 9)),
+//       errorWidget: (_, _, _) => const Icon(Icons.person_sharp, color: Colors.grey, size: 42),
+//     );
+//   }
+// }
 
 class _LocalImage extends StatelessWidget {
   const _LocalImage({required this.file, required this.radius});
 
-  final dynamic file; // File
+  final dynamic file;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
-    return Image.file(
-      file,
-      fit: BoxFit.cover,
-      width: radius * 2,
-      height: radius * 2,
-    );
+    return Image.file(file, fit: BoxFit.cover, width: radius * 2, height: radius * 2);
   }
 }
 
@@ -154,11 +140,7 @@ class _CameraButton extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2),
         ),
-        child: const Icon(
-          Icons.camera_alt_rounded,
-          color: Colors.white,
-          size: 16,
-        ),
+        child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 16),
       ),
     );
   }

@@ -10,15 +10,10 @@ class OnlineStatusWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<FetchPrivateChatsCubit, FetchPrivateChatsState>(
       buildWhen: (prev, curr) {
-        // rebuild بس لو الـ online/lastSeen للـ friend ده اتغير
         if (curr is! FetchPrivateChatsSuccess) return false;
         if (prev is! FetchPrivateChatsSuccess) return true;
-        final prevChat = prev.chats
-            .where((c) => c.chatId == chatId)
-            .firstOrNull;
-        final currChat = curr.chats
-            .where((c) => c.chatId == chatId)
-            .firstOrNull;
+        final prevChat = prev.chats.where((c) => c.chatId == chatId).firstOrNull;
+        final currChat = curr.chats.where((c) => c.chatId == chatId).firstOrNull;
         return prevChat?.friend?.isOnLine != currChat?.friend?.isOnLine ||
             prevChat?.friend?.lastSeen != currChat?.friend?.lastSeen;
       },
@@ -32,10 +27,7 @@ class OnlineStatusWidget extends StatelessWidget {
         final lastSeen = chat.friend?.lastSeen;
 
         if (isOnline == true) {
-          return const Text(
-            'Online',
-            style: TextStyle(fontSize: 12, color: Colors.green),
-          );
+          return const Text('Online', style: TextStyle(fontSize: 12, color: Colors.green));
         }
 
         if (lastSeen != null) {

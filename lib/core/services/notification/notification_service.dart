@@ -19,20 +19,18 @@ class NotificationService {
   NotificationService({required this.client});
   SupabaseClient get _client => client.client;
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-  final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
 
-  final AndroidNotificationChannel _androidChannel =
-      const AndroidNotificationChannel(
-        'high_importance_channel',
-        'High Importance Notifications',
-        description: 'This channel is used for important notifications.',
-        importance: Importance.max,
-        playSound: true,
-      );
+  final AndroidNotificationChannel _androidChannel = const AndroidNotificationChannel(
+    'high_importance_channel',
+    'High Importance Notifications',
+    description: 'This channel is used for important notifications.',
+    importance: Importance.max,
+    playSound: true,
+  );
 
   Future<void> init() async {
-    // 1. طلب الصلاحيات
+    //  request permission
     NotificationSettings settings = await _messaging.requestPermission(
       alert: true,
       badge: true,
@@ -42,25 +40,23 @@ class NotificationService {
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       log('User granted permission');
 
-      // 2. إعداد الإشعارات المحلية (Local Notifications)
+      //manage local notifications
       await _initLocalNotifications();
 
-      // 3. الاستماع للإشعارات والتطبيق مفتوح (Foreground)
+      // listen to the app when the app is oppen (Foreground)
       _listenToForegroundMessages();
       await _setupNotificationClickHandlers();
-      // 4. جلب الـ Token الحالي وطباعته
+      // fetch current token and print it
       String? token = await getDeviceToken();
       log('FCM Token: $token');
- 
 
-      // 5. الاستماع لتغيير الـ Token (زي ما قفشتني فيها 🫡)
+      // listen to token change
       _messaging.onTokenRefresh.listen((newToken) async {
         log('FCM Token Refreshed: $newToken');
 
-        // جلب اليوزر الحالي من Supabase Client
+        //fetch current user
         final currentUser = _client.auth.currentUser;
         if (currentUser != null) {
-          // استخدام دالة put اللي إنت عاملها في الـ Crud Services
           await getIt<SupabaseCrudServices>().put(
             table: 'messenger_users',
             data: {'fcm_token': newToken},
@@ -75,23 +71,23 @@ class NotificationService {
   }
 
   Future<void> _setupNotificationClickHandlers() async {
-    // 1. حالة الـ Terminated (الأبلكيشن كان مقفول تماماً واليوزر داس على الإشعار)
+    // (Terminated) when the app is close
     RemoteMessage? initialMessage = await _messaging.getInitialMessage();
     if (initialMessage != null) {
       _handleNotificationRouting(initialMessage.data);
     }
 
-    // 2. حالة الـ Background (الأبلكيشن في الخلفية)
+    // application in Backgroun
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       _handleNotificationRouting(message.data);
     });
   }
 
   Future<void> _initLocalNotifications() async {
-    const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings iosSettings =
-        DarwinInitializationSettings();
+    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
+    const DarwinInitializationSettings iosSettings = DarwinInitializationSettings();
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -99,21 +95,14 @@ class NotificationService {
     );
 
     await _localNotifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(_androidChannel);
 
     await _localNotifications.initialize(
       settings: initSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         if (response.payload != null) {
-          // الـ Payload هنا بيكون String، هنحوله لـ Map
-          // إحنا بعتناه من الـ Edge Function كـ String، فلازم نعمله Parse
-          // في الـ Edge Function بعتنا data: { chatId, type }
-          // فممكن نعدل دالة الـ show تحت عشان تبعت الـ data صح
           try {
-            // تنويه: في دالة _listenToForegroundMessages تحت، لازم نخلي الـ payload هو jsonEncode(message.data)
             final data = jsonDecode(response.payload!);
             _handleNotificationRouting(data);
           } catch (e) {
@@ -130,20 +119,11 @@ class NotificationService {
       AndroidNotification? android = message.notification?.android;
 
       if (notification != null && android != null) {
-        // 1. نجيب الـ ID بتاع الشات اللي جاي في الإشعار
         final incomingChatId = message.data['chatId'];
 
-        // 2. نقارنه بالشات المفتوح حالياً
-        if (AppRouter.activeChatId != null &&
-            AppRouter.activeChatId == incomingChatId) {
-          log(
-            'Notification suppressed: User is already inside chat -> $incomingChatId',
-          );
-          // بنعمل return عشان نوقف الدالة ومتكملش الكود اللي تحت وتظهر الإشعار
+        if (AppRouter.activeChatId != null && AppRouter.activeChatId == incomingChatId) {
           return;
         }
-        log('Received a foreground message: ${notification.title}');
-
         _localNotifications.show(
           id: notification.hashCode,
           title: notification.title,

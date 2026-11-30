@@ -21,7 +21,7 @@ class FetchContactsRepoImpl implements FetchContactsRepo {
           .from('messenger_users')
           .select()
           .inFilter('id', ids)
-          .order('created_at', ascending: true); // ← ترتيب ثابت
+          .order('created_at', ascending: true); 
 
       return right(result);
     } catch (e) {

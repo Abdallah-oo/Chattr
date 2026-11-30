@@ -43,16 +43,14 @@ class CustomTextField extends StatefulWidget {
 
 class _CustomTextFieldState extends State<CustomTextField> {
   late TextDirection _currentDirection;
-  // ---------------- TEXT DIRECTION ----------------
+  //  TEXT DIRECTION
   TextDirection _detectDirection(String text) {
     if (text.trim().isEmpty) return TextDirection.ltr;
 
-    return Bidi.detectRtlDirectionality(text)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
+    return Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
   }
 
-  // ---------------- ON CHANGE HANDLER ----------------
+  //  ON CHANGE HANDLER
   void _handleChange(String value) {
     final newDirection = _detectDirection(value);
 
@@ -86,9 +84,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide(
-          color: widget.borderColor ?? AppColors.inputBorder,
-        ),
+        borderSide: BorderSide(color: widget.borderColor ?? AppColors.inputBorder),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
@@ -119,8 +115,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           obscureText: widget.secure ?? false,
           keyboardType: widget.keyboardType ?? TextInputType.text,
           style:
-              widget.textStyle ??
-              AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
+              widget.textStyle ?? AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
           textDirection: _currentDirection,
           cursorColor: widget.cursorColor ?? Colors.grey,
           cursorHeight: 15,

@@ -3,7 +3,7 @@ import 'package:hive/hive.dart';
 
 part 'user_model.g.dart';
 
-@HiveType(typeId: HiveTypeIds.users) // رقم فريد
+@HiveType(typeId: HiveTypeIds.users)
 class UserModel {
   @HiveField(0)
   final String? id;
@@ -61,7 +61,7 @@ class UserModel {
       lastSeen: DateTime.tryParse(json['last_seen'] ?? '') ?? DateTime.now(),
       myContacts: (json['my_contacts'] as List<dynamic>?)
           ?.map((e) => e.toString())
-          .toList(), // 🔹 هنا التحويل من dynamic لـ String,
+          .toList(), 
 
       isOnLine: json['is_online'],
     );

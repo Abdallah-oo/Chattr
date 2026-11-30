@@ -74,8 +74,7 @@ class SignupVerificationCubit extends Cubit<SignupVerificationState> {
 
   @override
   Future<void> close() {
-    _cooldownTimer
-        ?.cancel(); // مهم جدًا — لو الشاشة اتقفلت والـ Timer لسه شغال هيحاول يعمل emit على Cubit متقفل
+    _cooldownTimer?.cancel();
     return super.close();
   }
 }

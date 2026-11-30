@@ -58,10 +58,8 @@ abstract class AppRouter {
         //login
         GoRoute(
           path: Routes.login,
-          builder: (context, state) => BlocProvider(
-            create: (context) => AuthCubit(getIt<AuthRepo>()),
-            child: LoginView(),
-          ),
+          builder: (context, state) =>
+              BlocProvider(create: (context) => AuthCubit(getIt<AuthRepo>()), child: LoginView()),
         ),
 
         ///signup
@@ -90,17 +88,10 @@ abstract class AppRouter {
                   )..fetchCurruntUserData(),
                 ),
 
-                BlocProvider(
-                  create: (_) => getIt<FetchContactsCubit>()..fetchContacts(),
-                ),
+                BlocProvider(create: (_) => getIt<FetchContactsCubit>()..fetchContacts()),
                 BlocProvider(create: (_) => getIt<FetchPrivateMessagesCubit>()),
-                BlocProvider(
-                  create: (_) =>
-                      getIt<FetchPrivateChatsCubit>()..fetchPrivateChats(),
-                ),
-                BlocProvider(
-                  create: (_) => getIt<FetchGroupsCubit>()..fetchGroups(),
-                ),
+                BlocProvider(create: (_) => getIt<FetchPrivateChatsCubit>()..fetchPrivateChats()),
+                BlocProvider(create: (_) => getIt<FetchGroupsCubit>()..fetchGroups()),
                 BlocProvider(create: (_) => getIt<FetchGroupMessagesCubit>()),
               ],
               child: Root(),
@@ -135,15 +126,10 @@ abstract class AppRouter {
                     repo: getIt<SendPrivateMessageRepo>(),
                   ),
                 ),
-                BlocProvider(
-                  create: (context) => AudioCubit(getIt<SupabaseStorage>()),
-                ),
+                BlocProvider(create: (context) => AudioCubit(getIt<SupabaseStorage>())),
                 BlocProvider(create: (context) => PickImageCubit()),
               ],
-              child: PrivateChatBodyView(
-                chatData: chatData.chatData,
-                user: chatData.curruntUser,
-              ),
+              child: PrivateChatBodyView(chatData: chatData.chatData, user: chatData.curruntUser),
             );
           },
         ),
@@ -152,15 +138,12 @@ abstract class AppRouter {
         GoRoute(
           path: Routes.creatGroup,
           builder: (context, state) {
-            final FetchContactsCubit contactsCubit =
-                state.extra as FetchContactsCubit;
+            final FetchContactsCubit contactsCubit = state.extra as FetchContactsCubit;
             return MultiBlocProvider(
               providers: [
                 BlocProvider(
-                  create: (context) => CreateGroupCubit(
-                    auth: getIt<AuthService>(),
-                    repo: getIt<CreateGroupRepo>(),
-                  ),
+                  create: (context) =>
+                      CreateGroupCubit(auth: getIt<AuthService>(), repo: getIt<CreateGroupRepo>()),
                 ),
                 BlocProvider(create: (context) => PickImageCubit()),
                 BlocProvider(create: (context) => SelectGroupMembersCubit()),
@@ -179,9 +162,7 @@ abstract class AppRouter {
             return MultiBlocProvider(
               providers: [
                 BlocProvider(create: (context) => PickImageCubit()),
-                BlocProvider(
-                  create: (context) => AudioCubit(getIt<SupabaseStorage>()),
-                ),
+                BlocProvider(create: (context) => AudioCubit(getIt<SupabaseStorage>())),
 
                 BlocProvider(create: (context) => SelectMessagesCubit()),
               ],
@@ -199,18 +180,10 @@ abstract class AppRouter {
             return MultiBlocProvider(
               providers: [
                 BlocProvider(
-                  create: (context) => AddAndRemoveAdminCubit(
-                    repo: getIt<AddAndRemoveAdminRepo>(),
-                  ),
+                  create: (context) => AddAndRemoveAdminCubit(repo: getIt<AddAndRemoveAdminRepo>()),
                 ),
-                BlocProvider(
-                  create: (context) =>
-                      DeleteMemberCubit(getIt<DeleteMemberRepo>()),
-                ),
-                BlocProvider(
-                  create: (context) =>
-                      DeleteGroupCubit(getIt<SupabaseCrudServices>()),
-                ),
+                BlocProvider(create: (context) => DeleteMemberCubit(getIt<DeleteMemberRepo>())),
+                BlocProvider(create: (context) => DeleteGroupCubit(getIt<SupabaseCrudServices>())),
               ],
               child: ViewGroupMembers(groupData: groupData),
             );
@@ -225,14 +198,8 @@ abstract class AppRouter {
 
             return MultiBlocProvider(
               providers: [
-                BlocProvider(
-                  create: (context) =>
-                      EditGroupDataCubit(getIt<EditGroupDataRepo>()),
-                ),
-                BlocProvider(
-                  create: (context) =>
-                      DeleteGroupCubit(getIt<SupabaseCrudServices>()),
-                ),
+                BlocProvider(create: (context) => EditGroupDataCubit(getIt<EditGroupDataRepo>())),
+                BlocProvider(create: (context) => DeleteGroupCubit(getIt<SupabaseCrudServices>())),
                 BlocProvider(create: (context) => SelectGroupMembersCubit()),
                 BlocProvider(create: (context) => PickImageCubit()),
               ],
@@ -291,8 +258,7 @@ abstract class AppRouter {
         GoRoute(
           path: Routes.signupVerification,
           pageBuilder: (context, state) {
-            final SignupVerificationParams params =
-                state.extra as SignupVerificationParams;
+            final SignupVerificationParams params = state.extra as SignupVerificationParams;
             return CustomTransitionPage(
               child: BlocProvider(
                 create: (context) => SignupVerificationCubit(

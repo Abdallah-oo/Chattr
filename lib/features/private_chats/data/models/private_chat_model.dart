@@ -1,4 +1,3 @@
-
 import 'package:chattr/core/services/hive/hive_type_ids.dart';
 import 'package:chattr/features/auth/data/models/user_model.dart';
 import 'package:hive/hive.dart';
@@ -27,10 +26,10 @@ class PrivateChatModel {
 
   @HiveField(6)
   final String? membersId;
+
   @HiveField(7)
   final String? lastMessageSenderId;
-
-  // مش محتاج HiveField — بيتحسب runtime بس
+  
   final int unreadCount;
 
   PrivateChatModel({
@@ -45,16 +44,11 @@ class PrivateChatModel {
     this.unreadCount = 0,
   });
 
-  factory PrivateChatModel.fromJson(
-    Map<String, dynamic> json,
-    UserModel friend,
-  ) {
+  factory PrivateChatModel.fromJson(Map<String, dynamic> json, UserModel friend) {
     return PrivateChatModel(
       chatId: json['chat_id'] ?? '',
       membersId: json['members_id'] ?? '',
-      members: (json['members'] as List<dynamic>?)
-          ?.map((e) => e.toString())
-          .toList(),
+      members: (json['members'] as List<dynamic>?)?.map((e) => e.toString()).toList(),
       lastMessage: json['last_message'] ?? '',
       lastMessageTime: DateTime.tryParse(json['last_message_time'] ?? ''),
       createdAt: DateTime.tryParse(json['created_at'])!,

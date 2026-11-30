@@ -1,4 +1,3 @@
-
 class AuthValidation {
   ///Field validator
   static String? required(String? value) {
@@ -21,8 +20,6 @@ class AuthValidation {
     if (value.length < 9) return 'At least 9 characters';
     return null;
   }
-
- 
 
   ///phone validator
 

@@ -10,25 +10,13 @@ class SupabaseStorage {
   SupabaseClient get _client => _clientManager.client;
   SupabaseStorage(this._clientManager);
 
-  // ===================== Public APIs =====================
-
-  Future<String> uploadImage({
-    required File file,
-    required String storageFile,
-  }) async {
+  Future<String> uploadImage({required File file, required String storageFile}) async {
     return _execute(() => _uploadFile(file: file, storageFile: storageFile));
   }
 
-  Future<String> uploadAudio({
-    required File file,
-    required String storageFile,
-  }) async {
+  Future<String> uploadAudio({required File file, required String storageFile}) async {
     return _execute(
-      () => _uploadFile(
-        file: file,
-        storageFile: storageFile,
-        contentType: 'audio/m4a',
-      ),
+      () => _uploadFile(file: file, storageFile: storageFile, contentType: 'audio/m4a'),
     );
   }
 
@@ -54,10 +42,7 @@ class SupabaseStorage {
     });
   }
 
-  Future<void> deleteFile({
-    required String path,
-    required String storageFile,
-  }) async {
+  Future<void> deleteFile({required String path, required String storageFile}) async {
     return _execute(() async {
       await _client.storage.from(storageFile).remove([path]);
     });
@@ -67,7 +52,7 @@ class SupabaseStorage {
     return _client.storage.from(storageFile).getPublicUrl(path);
   }
 
-  // ===================== Core Upload =====================
+  //  Core Upload
 
   Future<String> _uploadFile({
     required File file,
@@ -83,15 +68,13 @@ class SupabaseStorage {
         .upload(
           path,
           file,
-          fileOptions: FileOptions(
-            contentType: contentType ?? 'application/octet-stream',
-          ),
+          fileOptions: FileOptions(contentType: contentType ?? 'application/octet-stream'),
         );
 
     return path;
   }
 
-  // ===================== Error Handler =====================
+  //  Error Handler
 
   Future<T> _execute<T>(Future<T> Function() action) async {
     try {

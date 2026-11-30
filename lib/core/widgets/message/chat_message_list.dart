@@ -25,7 +25,7 @@ class ChatMessagesList extends StatelessWidget {
     this.scrollController,
     required this.chatData,
     required this.currentUser,
-  
+
     this.reversed = false,
   });
 
@@ -52,34 +52,23 @@ class ChatMessagesList extends StatelessWidget {
               if (state is FetchPrivateMessagesfailure) {
                 return SliverFillRemaining(
                   child: Center(
-                    child: CustomText(
-                      text: state.errMessage,
-                      style: AppTextStyles.bodyMedium,
-                    ),
+                    child: CustomText(text: state.errMessage, style: AppTextStyles.bodyMedium),
                   ),
                 );
               }
-              if (state is! FetchPrivateMessagesSuccess ||
-                  state.chatId != chatData.chatId) {
-                return const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()),
-                );
+              if (state is! FetchPrivateMessagesSuccess || state.chatId != chatData.chatId) {
+                return const SliverFillRemaining(child: Center(child: CircularProgressIndicator()));
               }
 
               final messages = state.messages;
 
               if (messages.isEmpty) {
                 return SliverFillRemaining(
-                  child: SendWelcomMessage(
-                    chatData: chatData,
-                    currentUser: currentUser,
-                  ),
+                  child: SendWelcomMessage(chatData: chatData, currentUser: currentUser),
                 );
               }
 
-              final displayMessages = reversed
-                  ? messages.reversed.toList()
-                  : messages;
+              final displayMessages = reversed ? messages.reversed.toList() : messages;
 
               return SliverList(
                 delegate: SliverChildBuilderDelegate(
@@ -89,15 +78,11 @@ class ChatMessagesList extends StatelessWidget {
                   (context, index) {
                     final msg = displayMessages[index];
                     final isMe = msg.senderId == myId;
-                    final isImage =
-                        msg.privateMessageType == PrivateMessageType.image;
+                    final isImage = msg.privateMessageType == PrivateMessageType.image;
 
                     final stableKey = ValueKey(msg.messageId ?? msg.tempId);
 
-                    return BlocBuilder<
-                      SelectMessagesCubit,
-                      SelectMessagesState
-                    >(
+                    return BlocBuilder<SelectMessagesCubit, SelectMessagesState>(
                       builder: (context, selState) {
                         final cubit = context.read<SelectMessagesCubit>();
                         final isSelected = cubit.isSelected(msg);
@@ -111,26 +96,20 @@ class ChatMessagesList extends StatelessWidget {
                               : EdgeInsets.zero,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(15),
-                            color: isSelected
-                                ? Colors.white.withOpacity(0.05)
-                                : Colors.transparent,
+                            color: isSelected ? Colors.white.withOpacity(0.05) : Colors.transparent,
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: GestureDetector(
                               onTap: () {
                                 if (msg.isDeleted) return;
-                                if (cubit.selectedMessages.isNotEmpty &&
-                                    msg.senderId == myId) {
+                                if (cubit.selectedMessages.isNotEmpty && msg.senderId == myId) {
                                   cubit.selectMessage(msg);
                                   return;
                                 }
                                 if (isImage &&
-                                    msg.privateMessageStatus !=
-                                        PrivateMessageStatus.sending) {
-                                  final sender =
-                                      msg.sender ??
-                                      UsersCache.getUser(msg.senderId);
+                                    msg.privateMessageStatus != PrivateMessageStatus.sending) {
+                                  final sender = msg.sender ?? UsersCache.getUser(msg.senderId);
                                   context.push(
                                     Routes.viewImage,
                                     extra: ViewImageParams(
@@ -143,8 +122,7 @@ class ChatMessagesList extends StatelessWidget {
                               },
                               onLongPress: () {
                                 if (msg.isDeleted) return;
-                                if (cubit.selectedMessages.isEmpty &&
-                                    msg.senderId == myId) {
+                                if (cubit.selectedMessages.isEmpty && msg.senderId == myId) {
                                   cubit.selectMessage(msg);
                                 }
                               },
@@ -154,11 +132,7 @@ class ChatMessagesList extends StatelessWidget {
                                     : MainAxisAlignment.end,
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  MessageContent(
-                                    isMe: isMe,
-                                    message: msg,
-                                    chatId: chatData.chatId,
-                                  ),
+                                  MessageContent(isMe: isMe, message: msg, chatId: chatData.chatId),
                                 ],
                               ),
                             ),
@@ -182,33 +156,22 @@ class ChatMessagesList extends StatelessWidget {
               if (state is FetchGroupMessagesFailure) {
                 return SliverFillRemaining(
                   child: Center(
-                    child: CustomText(
-                      text: state.errorMessage,
-                      style: AppTextStyles.bodyMedium,
-                    ),
+                    child: CustomText(text: state.errorMessage, style: AppTextStyles.bodyMedium),
                   ),
                 );
               }
-              if (state is! FetchGroupMessagesSuccess ||
-                  state.groupId != chatData.id) {
-                return const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()),
-                );
+              if (state is! FetchGroupMessagesSuccess || state.groupId != chatData.id) {
+                return const SliverFillRemaining(child: Center(child: CircularProgressIndicator()));
               }
               final messages = state.messages;
 
               if (messages.isEmpty) {
                 return SliverFillRemaining(
-                  child: SendWelcomMessage(
-                    chatData: chatData,
-                    currentUser: currentUser,
-                  ),
+                  child: SendWelcomMessage(chatData: chatData, currentUser: currentUser),
                 );
               }
 
-              final displayMessages = reversed
-                  ? messages.reversed.toList()
-                  : messages;
+              final displayMessages = reversed ? messages.reversed.toList() : messages;
 
               return SliverList(
                 delegate: SliverChildBuilderDelegate(
@@ -231,10 +194,7 @@ class ChatMessagesList extends StatelessWidget {
 
                     final stableKey = ValueKey(msg.messageId ?? msg.tempId);
 
-                    return BlocBuilder<
-                      SelectMessagesCubit,
-                      SelectMessagesState
-                    >(
+                    return BlocBuilder<SelectMessagesCubit, SelectMessagesState>(
                       builder: (context, selState) {
                         final cubit = context.read<SelectMessagesCubit>();
                         final isSelected = cubit.isSelected(msg);
@@ -248,22 +208,18 @@ class ChatMessagesList extends StatelessWidget {
                               : EdgeInsets.zero,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(15),
-                            color: isSelected
-                                ? Colors.white.withOpacity(0.05)
-                                : Colors.transparent,
+                            color: isSelected ? Colors.white.withOpacity(0.05) : Colors.transparent,
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: GestureDetector(
                               onTap: () {
                                 if (msg.isDeleted) return;
-                                if (cubit.selectedMessages.isNotEmpty &&
-                                    msg.senderId == myId) {
+                                if (cubit.selectedMessages.isNotEmpty && msg.senderId == myId) {
                                   cubit.selectMessage(msg);
                                   return;
                                 }
-                                if (isImage &&
-                                    msg.status != GroupMessageStatus.sending) {
+                                if (isImage && msg.status != GroupMessageStatus.sending) {
                                   context.push(
                                     Routes.viewImage,
                                     extra: ViewImageParams(
@@ -276,8 +232,7 @@ class ChatMessagesList extends StatelessWidget {
                               },
                               onLongPress: () {
                                 if (msg.isDeleted) return;
-                                if (cubit.selectedMessages.isEmpty &&
-                                    msg.senderId == myId) {
+                                if (cubit.selectedMessages.isEmpty && msg.senderId == myId) {
                                   cubit.selectMessage(msg);
                                 }
                               },
@@ -287,15 +242,8 @@ class ChatMessagesList extends StatelessWidget {
                                     : MainAxisAlignment.end,
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  MessageContent(
-                                    isMe: isMe,
-                                    message: msg,
-                                    chatId: chatData.id,
-                                  ),
-                                  if (!isMe) ...[
-                                    const Gap(5),
-                                    _SenderImage(sender: sender),
-                                  ],
+                                  MessageContent(isMe: isMe, message: msg, chatId: chatData.id),
+                                  if (!isMe) ...[const Gap(5), _SenderImage(sender: sender)],
                                 ],
                               ),
                             ),
@@ -325,16 +273,11 @@ class _SenderImage extends StatelessWidget {
           height: 30,
           width: 30,
           fit: BoxFit.fill,
-          imageUrl:
-              sender?.image ??
-              'https://static.thenounproject.com/png/1856610-200.png',
+          imageUrl: sender?.image ?? 'https://static.thenounproject.com/png/1856610-200.png',
           placeholder: (context, url) =>
               CupertinoActivityIndicator(color: Colors.white54, radius: 9),
-          errorWidget: (context, url, error) => const Icon(
-            Icons.image_not_supported_outlined,
-            color: Colors.red,
-            size: 40,
-          ),
+          errorWidget: (context, url, error) =>
+              const Icon(Icons.image_not_supported_outlined, color: Colors.red, size: 40),
         ),
       ),
     );

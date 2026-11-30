@@ -14,7 +14,7 @@ class FetchGroupMessagesRepoImpl implements FetchGroupMessagesRepo {
   final SupabaseClientManager _clientManager;
   SupabaseClient get _client => _clientManager.client;
 
-  // ─── Server ─────────────────────────────────────────────────────
+  //  Server
 
   @override
   Future<Either<SupabaseError, List<GroupMessageModel>>> fetchInitialMessages({
@@ -131,7 +131,7 @@ class FetchGroupMessagesRepoImpl implements FetchGroupMessagesRepo {
     }
   }
 
-  // ─── Hive ────────────────────────────────────────────────────────
+  //  Hive
 
   @override
   Future<Either<SupabaseError, List<GroupMessageModel>>> getLocalMessages({

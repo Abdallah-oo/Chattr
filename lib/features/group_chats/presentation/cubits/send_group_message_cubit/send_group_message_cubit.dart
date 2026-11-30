@@ -24,9 +24,7 @@ class SendGroupMessageCubit extends Cubit<SendGroupMessageState> {
   final Set<String> _inFlight = {};
   DateTime? _lastTextSend;
 
-  // ─────────────────────────────────────────────────────────────────
   // SEND TEXT
-  // ─────────────────────────────────────────────────────────────────
 
   Future<void> sendTextMessage({
     required String message,
@@ -81,9 +79,7 @@ class SendGroupMessageCubit extends Cubit<SendGroupMessageState> {
     _inFlight.remove(tempId);
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // SEND IMAGE
-  // ─────────────────────────────────────────────────────────────────
 
   Future<void> sendImage({
     required File? imageFile,
@@ -159,9 +155,7 @@ class SendGroupMessageCubit extends Cubit<SendGroupMessageState> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // SEND VOICE
-  // ─────────────────────────────────────────────────────────────────
 
   void showLocalVoice({
     required UserModel sender,
@@ -223,9 +217,7 @@ class SendGroupMessageCubit extends Cubit<SendGroupMessageState> {
     _inFlight.remove(localPath);
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // RETRY
-  // ─────────────────────────────────────────────────────────────────
 
   Future<void> retryMessage(GroupMessageModel failed) async {
     if (failed.status != GroupMessageStatus.failed) return;

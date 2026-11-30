@@ -33,11 +33,8 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
   List<GroupModel> groupsCache = [];
   List<String> _groupIds = [];
 
-  // ─────────────────────────────────────────────────────────────────
-  // FETCH GROUPS — أول مرة فقط بتعمل loading
-  // ─────────────────────────────────────────────────────────────────
+  // FETCH GROUPS
 
-  // ✅ بيمنع إعادة الـ fetch لو الـ cache موجود — نفس fix الـ private chats
   Future<void> fetchGroupsIfNeeded() async {
     if (groupsCache.isNotEmpty) {
       emit(FetchGroupsSuccess(groups: List.from(groupsCache)));
@@ -50,19 +47,16 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
     try {
       emit(FetchGroupsLoading());
 
-      // 1️⃣ Hive أولاً
       final localResult = await _repo.getLocalGroups();
-      localResult.fold((l) => debugPrint('❌ getLocalGroups: $l'), (local) {
+      localResult.fold((_) {}, (local) {
         if (local.isNotEmpty) {
           groupsCache = local;
           emit(FetchGroupsSuccess(groups: List.from(groupsCache)));
         }
       });
 
-      // 2️⃣ Server
       await _fetchMembership();
 
-      // 3️⃣ Realtime
       _listenToMembersChanges();
       _listenToGroupsChanges();
       _listenToMessagesChanges();
@@ -75,18 +69,14 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  // FETCH MEMBERSHIP — silent refresh بدون loading
-  // ─────────────────────────────────────────────────────────────────
+  // FETCH MEMBERSHIP
 
   Future<void> _fetchMembership() async {
     final myId = _auth.currentUser!.id;
 
-    // 1️⃣ جيب الـ group IDs
     final idsResult = await _repo.fetchMyGroupIds(myId);
     if (idsResult.isLeft()) {
       final err = idsResult.fold((l) => l.message, (_) => '');
-      debugPrint('❌ fetchMyGroupIds: $err');
       if (groupsCache.isNotEmpty && !isClosed) {
         emit(FetchGroupsSuccess(groups: List.from(groupsCache)));
       } else if (!isClosed) {
@@ -106,37 +96,21 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
       return;
     }
 
-    // 2️⃣ جيب الـ members
     final membersResult = await _repo.fetchGroupMembers(_groupIds);
     if (membersResult.isLeft()) {
-      debugPrint(
-        '❌ fetchGroupMembers: ${membersResult.fold((l) => l.message, (_) => '')}',
-      );
       return;
     }
-    final allMembers = membersResult.fold(
-      (_) => <Map<String, dynamic>>[],
-      (r) => r,
-    );
+    final allMembers = membersResult.fold((_) => <Map<String, dynamic>>[], (r) => r);
 
-    // 3️⃣ جيب بيانات الـ groups
     final groupsResult = await _repo.fetchGroupsData(_groupIds);
     if (groupsResult.isLeft()) {
-      debugPrint(
-        '❌ fetchGroupsData: ${groupsResult.fold((l) => l.message, (_) => '')}',
-      );
       return;
     }
-    final groupsResponse = groupsResult.fold(
-      (_) => <Map<String, dynamic>>[],
-      (r) => r,
-    );
+    final groupsResponse = groupsResult.fold((_) => <Map<String, dynamic>>[], (r) => r);
 
-    // 4️⃣ Unread count
     final unreadResult = await _repo.fetchUnreadCounts(myId);
     final unreadMap = unreadResult.fold((_) => <String, int>{}, (r) => r);
 
-    // 5️⃣ بناء الـ models
     final grouped = <String, Map<String, dynamic>>{};
     for (final member in allMembers) {
       final groupId = member['group_id'] as String;
@@ -157,22 +131,17 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
 
     groupsCache = grouped.values.map((data) {
       final groupId = data['group_id'] as String;
-      return GroupModel.fromJson(
-        data,
-      ).copyWith(unreadCount: unreadMap[groupId] ?? 0);
+      return GroupModel.fromJson(data).copyWith(unreadCount: unreadMap[groupId] ?? 0);
     }).toList();
 
-    // 6️⃣ Sort
     groupsCache.sort((a, b) {
       final aTime = a.lastMessageTime ?? DateTime(1970);
       final bTime = b.lastMessageTime ?? DateTime(1970);
       return bTime.compareTo(aTime);
     });
 
-    // 7️⃣ Save Hive في الخلفية
     _repo.saveGroupsLocally(groupsCache);
 
-    // 8️⃣ أعد الـ listeners لو الـ groups اتغيرت
     if (groupsChanged) {
       _listenToGroupsChanges();
       _listenToMessagesChanges();
@@ -183,9 +152,7 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // REALTIME LISTENERS
-  // ─────────────────────────────────────────────────────────────────
 
   void _listenToMembersChanges() {
     _membersChannel?.unsubscribe();
@@ -199,12 +166,10 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
           callback: (payload) {
             final newUserId = payload.newRecord['user_id'];
             final oldUserId = payload.oldRecord['user_id'];
-            final groupId =
-                payload.newRecord['group_id'] ?? payload.oldRecord['group_id'];
+            final groupId = payload.newRecord['group_id'] ?? payload.oldRecord['group_id'];
 
             final isCurrentUserAffected =
-                newUserId == _auth.currentUser!.id ||
-                oldUserId == _auth.currentUser!.id;
+                newUserId == _auth.currentUser!.id || oldUserId == _auth.currentUser!.id;
 
             if (isCurrentUserAffected || _groupIds.contains(groupId)) {
               _debouncedFetch();
@@ -225,8 +190,7 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
           schema: 'public',
           table: 'groups',
           callback: (payload) {
-            final groupId =
-                payload.newRecord['group_id'] ?? payload.oldRecord['group_id'];
+            final groupId = payload.newRecord['group_id'] ?? payload.oldRecord['group_id'];
             if (groupId != null && _groupIds.contains(groupId)) {
               _debouncedFetch();
             }
@@ -255,9 +219,7 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
         .subscribe();
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // HELPERS
-  // ─────────────────────────────────────────────────────────────────
 
   bool _listEquals(List<String> a, List<String> b) {
     if (a.length != b.length) return false;
@@ -271,9 +233,7 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
     _debounceTimer = Timer(const Duration(milliseconds: 300), _fetchMembership);
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // DISPOSE
-  // ─────────────────────────────────────────────────────────────────
 
   @override
   Future<void> close() {

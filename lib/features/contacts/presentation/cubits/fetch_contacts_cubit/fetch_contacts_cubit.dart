@@ -21,7 +21,7 @@ class FetchContactsCubit extends Cubit<FetchContactsState> {
     try {
       final myId = _auth.currentUser!.id;
 
-      // ===== LOCAL (Hive) =====
+      // LOCAL (Hive)
       final localResult = await _repo.getUsers();
       final localUsers = localResult.fold((e) => <UserModel>[], (u) => u);
 
@@ -46,7 +46,7 @@ class FetchContactsCubit extends Cubit<FetchContactsState> {
         }
       }
 
-      // ===== REMOTE (Supabase) =====
+      //REMOTE (Supabase)
       if (contactIds.isEmpty) {
         emit(FetchContactsSuccess(contacts: []));
         _subscribeToRealtime(myId);
