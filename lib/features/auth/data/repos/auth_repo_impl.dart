@@ -36,14 +36,12 @@ class AuthRepoImpl implements AuthRepo {
     try {
       final respons = await _authService.logIn(email, password);
       final userId = _authService.currentUser!.id;
-      final response = await _crud.getById(
-        table: "messenger_users",
-        id: userId,
-      );
+      final response = await _crud.getById(table: "messenger_users", id: userId);
       final user = UserModel.fromJson(response);
+      await HiveService.saveUser(user);
       final token = await _notificationService.getDeviceToken();
       await _crud.updateUserFcmToken(userId: userId, token: token!);
-      await HiveService.saveUser(user);
+
       return Right(respons);
     } catch (e) {
       return Left(SupabaseError(message: '$e'));
@@ -54,7 +52,7 @@ class AuthRepoImpl implements AuthRepo {
   Future<Either<SupabaseError, User?>> signup({
     required String email,
     required String password,
-       required String name,
+    required String name,
     required File image,
   }) async {
     try {
@@ -67,7 +65,7 @@ class AuthRepoImpl implements AuthRepo {
       //   await _client.auth.resend(type: OtpType.signup, email: email);
       //   return const Right(null);
       // }
-            final myUuid = _authService.currentUser!.id;
+      final myUuid = _authService.currentUser!.id;
       final path = await _storage.uploadImage(file: image, storageFile: 'users_image');
       final imagePath = _storage.getFileUrl(path: path, storageFile: 'users_image');
 
@@ -98,20 +96,10 @@ class AuthRepoImpl implements AuthRepo {
     required File image,
   }) async {
     try {
-      await _client.auth.verifyOTP(
-        email: email,
-        token: otp,
-        type: OtpType.signup,
-      );
+      await _client.auth.verifyOTP(email: email, token: otp, type: OtpType.signup);
       final myUuid = _authService.currentUser!.id;
-      final path = await _storage.uploadImage(
-        file: image,
-        storageFile: 'users_image',
-      );
-      final imagePath = _storage.getFileUrl(
-        path: path,
-        storageFile: 'users_image',
-      );
+      final path = await _storage.uploadImage(file: image, storageFile: 'users_image');
+      final imagePath = _storage.getFileUrl(path: path, storageFile: 'users_image');
 
       ///user data as user model
       final UserModel userData = UserModel(
@@ -134,9 +122,7 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
-  Future<Either<SupabaseError, void>> resendSignupOtp({
-    required String email,
-  }) async {
+  Future<Either<SupabaseError, void>> resendSignupOtp({required String email}) async {
     try {
       await _client.auth.resend(type: OtpType.signup, email: email);
       return const Right(null);
@@ -146,9 +132,7 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
-  Future<Either<SupabaseError, void>> sendPasswordResetOtp({
-    required String email,
-  }) async {
+  Future<Either<SupabaseError, void>> sendPasswordResetOtp({required String email}) async {
     try {
       await _client.auth.resetPasswordForEmail(email);
       return const Right(null);
@@ -158,9 +142,7 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
-  Future<Either<SupabaseError, void>> updatePassword({
-    required String newPassword,
-  }) async {
+  Future<Either<SupabaseError, void>> updatePassword({required String newPassword}) async {
     try {
       await _client.auth.updateUser(UserAttributes(password: newPassword));
       return const Right(null);
@@ -175,11 +157,7 @@ class AuthRepoImpl implements AuthRepo {
     required String otp,
   }) async {
     try {
-      await _client.auth.verifyOTP(
-        email: email,
-        token: otp,
-        type: OtpType.recovery,
-      );
+      await _client.auth.verifyOTP(email: email, token: otp, type: OtpType.recovery);
       return const Right(null);
     } catch (e) {
       return Left(SupabaseError(message: '$e'));
