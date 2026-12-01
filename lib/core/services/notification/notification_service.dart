@@ -85,7 +85,7 @@ class NotificationService {
 
   Future<void> _initLocalNotifications() async {
     const AndroidInitializationSettings androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      'ic_notification',
     );
     const DarwinInitializationSettings iosSettings = DarwinInitializationSettings();
 
@@ -133,7 +133,7 @@ class NotificationService {
               _androidChannel.id,
               _androidChannel.name,
               channelDescription: _androidChannel.description,
-              icon: android.smallIcon,
+              icon: 'ic_notification',
               importance: Importance.max,
               priority: Priority.high,
               playSound: true,
