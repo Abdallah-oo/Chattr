@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { initializeApp, cert } from 'npm:firebase-admin/app'
+import { cert, initializeApp } from 'npm:firebase-admin/app'
 import { getMessaging } from 'npm:firebase-admin/messaging'
 
 // 1. تهيئة Firebase
@@ -142,6 +142,14 @@ serve(async (req) => {
       notification: {
         title: notificationTitle,
         body: notificationBody,
+      },
+      android: {
+        priority: 'high' as const,
+        notification: {
+          icon: 'ic_notification',
+          color: '#26249d',
+          channelId: 'high_importance_channel',
+        },
       },
       data: {
         chatId: chatIdData,
