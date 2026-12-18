@@ -35,6 +35,7 @@ class FetchPrivateMessagesCubit extends Cubit<FetchPrivateMessagesState> {
   final Map<String, StreamSubscription> _streams = {};
 
   final Set<String> _pendingTempIds = {};
+  final Set<String> _unsyncedReadIds = {};
 
   dynamic _chatsCubit;
   void setChatsCubit(dynamic cubit) => _chatsCubit = cubit;
@@ -282,25 +283,28 @@ class FetchPrivateMessagesCubit extends Cubit<FetchPrivateMessagesState> {
     final list = _cache[chatId];
     if (list == null) return;
 
-    final unread = list
-        .where((m) => m.read == false && m.senderId != _myId && m.messageId != null)
-        .toList();
-
-    if (unread.isEmpty) return;
-
-    //  Cache + Hive (optimistic)
+    // Update the memory cache first, with no await in between.
+    final changed = <PrivateMessageModel>[];
     for (var i = 0; i < list.length; i++) {
-      if (list[i].read == false && list[i].senderId != _myId) {
-        list[i] = list[i].copyWith(read: true);
-        await _repo.saveMessageLocally(list[i]);
+      final m = list[i];
+      if (m.read == false && m.senderId != _myId && m.messageId != null) {
+        list[i] = m.copyWith(read: true);
+        changed.add(list[i]);
+        _unsyncedReadIds.add(m.messageId!);
       }
     }
-    _emit(chatId);
 
-    // updaet unread count before DB
-    _chatsCubit?.refreshUnreadCount(chatId);
-    final ids = unread.map((m) => m.messageId!).toList();
-    await _repo.markMessagesAsRead(ids);
+    if (changed.isNotEmpty) {
+      _emit(chatId);
+      _chatsCubit?.refreshUnreadCount(chatId);
+      await _persistAll(changed);
+    }
+
+    // Includes ids whose previous server update failed.
+    if (_unsyncedReadIds.isEmpty) return;
+    final ids = _unsyncedReadIds.toList();
+    final result = await _repo.markMessagesAsRead(ids);
+    result.fold((_) {}, (_) => _unsyncedReadIds.removeAll(ids));
   }
 
   // DELETE

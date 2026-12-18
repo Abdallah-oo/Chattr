@@ -28,10 +28,10 @@ class PrivateChatBodyViewBody extends StatefulWidget {
       _PrivateChatBodyViewBodyState();
 }
 
-class _PrivateChatBodyViewBodyState extends State<PrivateChatBodyViewBody> {
+class _PrivateChatBodyViewBodyState extends State<PrivateChatBodyViewBody>
+    with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
   bool _isPaginating = false;
-  int _lastMarkedUnread = -1;
 
   String get _chatId => widget.chatData.chatId as String;
 
@@ -39,6 +39,7 @@ class _PrivateChatBodyViewBodyState extends State<PrivateChatBodyViewBody> {
   void initState() {
     super.initState();
     AppRouter.activeChatId = _chatId;
+    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -53,8 +54,14 @@ class _PrivateChatBodyViewBodyState extends State<PrivateChatBodyViewBody> {
     if (AppRouter.activeChatId == _chatId) {
       AppRouter.activeChatId = null;
     }
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _markAsReadIfVisible();
   }
 
   void _onScroll() {
@@ -70,15 +77,13 @@ class _PrivateChatBodyViewBodyState extends State<PrivateChatBodyViewBody> {
     }
   }
 
-  void _handleNewMessages(FetchPrivateMessagesSuccess state) {
-    final unreadCount = context
-        .read<FetchPrivateMessagesCubit>()
-        .getUnreadCount(_chatId);
-
-    if (unreadCount > 0 && unreadCount != _lastMarkedUnread) {
-      _lastMarkedUnread = unreadCount;
-      context.read<FetchPrivateMessagesCubit>().markAllAsRead(chatId: _chatId);
-    }
+  // Only mark messages as read while the user can actually see them.
+  // markAllAsRead returns early when there is nothing to do.
+  void _markAsReadIfVisible() {
+    if (!mounted) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    context.read<FetchPrivateMessagesCubit>().markAllAsRead(chatId: _chatId);
   }
 
   @override
@@ -96,7 +101,7 @@ class _PrivateChatBodyViewBodyState extends State<PrivateChatBodyViewBody> {
           return curr.chatId == widget.chatData.chatId;
         },
         listener: (context, state) {
-          if (state is FetchPrivateMessagesSuccess) _handleNewMessages(state);
+          if (state is FetchPrivateMessagesSuccess) _markAsReadIfVisible();
         },
         child: Column(
           children: [
