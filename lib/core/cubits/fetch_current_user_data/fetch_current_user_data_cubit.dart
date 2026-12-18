@@ -5,6 +5,7 @@ import 'package:chattr/core/services/supabase/supabase_client_manager.dart';
 import 'package:chattr/core/services/supabase/supabase_crud_services.dart';
 import 'package:chattr/core/services/supabase/supabase_error.dart';
 import 'package:chattr/features/auth/data/models/user_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -75,10 +76,15 @@ class FetchCurrentUserDataCubit extends Cubit<FetchCurrentUserDataState>
     final id = _auth.currentUser?.id;
     if (id == null) return;
 
-    await _client
-        .from('messenger_users')
-        .update({'is_online': isOnline, 'last_seen': DateTime.now().toIso8601String()})
-        .eq('id', id);
+    try {
+      await _client
+          .from('messenger_users')
+          .update({'is_online': isOnline, 'last_seen': DateTime.now().toUtc().toIso8601String()})
+          .eq('id', id);
+    } catch (e) {
+      // Offline: the next heartbeat retries, and readers expire stale values.
+      debugPrint('Presence update failed: $e');
+    }
   }
 
   void _startHeartbeat() {

@@ -17,7 +17,14 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
     required FetchPrivateChatRepo repo,
     required this.client,
   }) : _repo = repo,
-       super(FetchPrivateChatsInitial());
+       super(FetchPrivateChatsInitial()) {
+    // Realtime events are lost in the background, so reload on resume.
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (privateChatsCache.isNotEmpty) _fetchFromServer(silent: true);
+      },
+    );
+  }
 
   final FetchPrivateMessagesCubit fetchMessages;
   final FetchPrivateChatRepo _repo;
@@ -27,6 +34,8 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
   RealtimeChannel? _privateChatsChannel;
   RealtimeChannel? _presenceChannel;
   Timer? _debounceTimer;
+  late final AppLifecycleListener _lifecycleListener;
+  Set<String> _presenceFriendIds = {};
 
   List<PrivateChatModel> privateChatsCache = [];
 
@@ -71,10 +80,14 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
   }
   // FETCH FROM SERVER
 
-  Future<void> _fetchFromServer() async {
+  Future<void> _fetchFromServer({bool silent = false}) async {
     final result = await _repo.fetchChatsFromServer();
 
+    if (isClosed) return;
+
     if (result.isLeft()) {
+      // Keep the current list if a background refresh fails.
+      if (silent) return;
       final err = result.fold((l) => l.message, (_) => '');
       emit(FetchChatsFailure(errorMessage: err));
       return;
@@ -129,14 +142,23 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
   // FRIENDS PRESENCE — stream for each friend
 
   void _listenToFriendsPresence() {
-    _presenceChannel?.unsubscribe();
+    final friendIds = privateChatsCache.map((c) => c.friend?.id).whereType<String>().toSet();
 
-    final friendIds = privateChatsCache.map((c) => c.friend?.id).whereType<String>().toList();
+    // Re-subscribe only when the friends list actually changes.
+    if (_presenceChannel != null &&
+        friendIds.length == _presenceFriendIds.length &&
+        friendIds.containsAll(_presenceFriendIds)) {
+      return;
+    }
+
+    _presenceChannel?.unsubscribe();
+    _presenceChannel = null;
+    _presenceFriendIds = friendIds;
 
     if (friendIds.isEmpty) return;
 
     _presenceChannel = _client
-        .channel('friends_presence')
+        .channel('friends_presence_${DateTime.now().microsecondsSinceEpoch}')
         .onPostgresChanges(
           event: PostgresChangeEvent.update,
           schema: 'public',
@@ -196,6 +218,7 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
 
   @override
   Future<void> close() {
+    _lifecycleListener.dispose();
     _debounceTimer?.cancel();
     _privateChatsChannel?.unsubscribe();
     _presenceChannel?.unsubscribe();
