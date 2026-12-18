@@ -1,3 +1,4 @@
+import 'package:chattr/core/presence/presence.dart';
 import 'package:chattr/features/private_chats/presentation/cubits/fetch_private_chats_cubit/fetch_private_chats_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,21 +24,24 @@ class OnlineStatusWidget extends StatelessWidget {
         final chat = state.chats.where((c) => c.chatId == chatId).firstOrNull;
         if (chat == null) return const SizedBox.shrink();
 
-        final isOnline = chat.friend?.isOnLine;
-        final lastSeen = chat.friend?.lastSeen;
+        return PresenceBuilder(
+          user: chat.friend,
+          builder: (context, isOnline) {
+            if (isOnline) {
+              return const Text('Online', style: TextStyle(fontSize: 12, color: Colors.green));
+            }
 
-        if (isOnline == true) {
-          return const Text('Online', style: TextStyle(fontSize: 12, color: Colors.green));
-        }
+            final lastSeen = chat.friend?.lastSeen;
+            if (lastSeen != null) {
+              return Text(
+                'Last seen ${_formatLastSeen(lastSeen)}',
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              );
+            }
 
-        if (lastSeen != null) {
-          return Text(
-            'Last seen ${_formatLastSeen(lastSeen)}',
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          );
-        }
-
-        return const SizedBox.shrink();
+            return const SizedBox.shrink();
+          },
+        );
       },
     );
   }
