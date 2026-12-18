@@ -1,3 +1,4 @@
+import 'package:chattr/core/presence/presence.dart';
 import 'package:chattr/core/services/hive/hive_type_ids.dart';
 import 'package:hive/hive.dart';
 
@@ -58,7 +59,7 @@ class UserModel {
       image: json['image'],
       about: json['about'],
       createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
-      lastSeen: DateTime.tryParse(json['last_seen'] ?? '') ?? DateTime.now(),
+      lastSeen: parseServerTime(json['last_seen']) ?? DateTime.now(),
       myContacts: (json['my_contacts'] as List<dynamic>?)
           ?.map((e) => e.toString())
           .toList(), 

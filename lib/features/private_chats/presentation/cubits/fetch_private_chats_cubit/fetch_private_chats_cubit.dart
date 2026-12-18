@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:chattr/core/presence/presence.dart';
 import 'package:chattr/core/services/supabase/supabase_client_manager.dart';
 import 'package:chattr/features/private_chats/data/models/private_chat_model.dart';
 import 'package:chattr/features/private_chats/data/repos/fetch_private_chats_repo/fetch_private_chat_repo.dart';
@@ -173,9 +174,7 @@ class FetchPrivateChatsCubit extends Cubit<FetchPrivateChatsState> {
 
             final updatedFriend = privateChatsCache[idx].friend?.copyWith(
               isOnLine: payload.newRecord['is_online'] as bool?,
-              lastSeen: payload.newRecord['last_seen'] != null
-                  ? DateTime.tryParse(payload.newRecord['last_seen'] as String)
-                  : null,
+              lastSeen: parseServerTime(payload.newRecord['last_seen'] as String?),
             );
 
             if (updatedFriend == null) return;

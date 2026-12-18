@@ -9,6 +9,7 @@ import 'package:chattr/features/auth/data/models/user_model.dart';
 import 'package:chattr/features/private_chats/data/models/private_chat_model.dart';
 import 'package:chattr/features/private_chats/presentation/cubits/fetch_private_chats_cubit/fetch_private_chats_cubit.dart';
 import 'package:chattr/features/private_chats/presentation/views/private_chats_view/widgets/unread_count_badge.dart';
+import 'package:chattr/core/presence/presence.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -105,7 +106,11 @@ class _ChatListItem extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 15),
         child: Row(
           children: [
-            _ChatAvatar(imageUrl: chat.friend?.image, isOnline: chat.friend?.isOnLine ?? false),
+            PresenceBuilder(
+              user: chat.friend,
+              builder: (_, isOnline) =>
+                  _ChatAvatar(imageUrl: chat.friend?.image, isOnline: isOnline),
+            ),
             const Gap(20),
             Expanded(
               child: Column(
