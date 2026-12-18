@@ -70,11 +70,14 @@ class FetchGroupMessagesRepoImpl implements FetchGroupMessagesRepo {
   Future<Either<SupabaseError, Unit>> markGroupAsRead({
     required String groupId,
     required String userId,
+    DateTime? readAt,
   }) async {
     try {
+      // Always send UTC. A local time without an offset is shifted by the DB.
+      final time = (readAt ?? DateTime.now()).toUtc();
       await _client
           .from('group_members')
-          .update({'last_read_at': DateTime.now().toIso8601String()})
+          .update({'last_read_at': time.toIso8601String()})
           .eq('group_id', groupId)
           .eq('user_id', userId);
       return right(unit);
