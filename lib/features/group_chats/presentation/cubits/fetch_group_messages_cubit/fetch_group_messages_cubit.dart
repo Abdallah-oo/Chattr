@@ -34,6 +34,7 @@ class FetchGroupMessagesCubit extends Cubit<FetchGroupMessagesState> {
   final Map<String, bool> _loadingMoreMap = {};
   final Map<String, StreamSubscription> _streams = {};
   final Set<String> _pendingTempIds = {};
+  final Map<String, DateTime> _lastReadMarked = {};
 
   static const int _pageSize = 30;
 
@@ -186,8 +187,52 @@ class FetchGroupMessagesCubit extends Cubit<FetchGroupMessagesState> {
 
   // MARK AS READ
 
-  Future<void> markGroupAsRead({required String groupId}) async {
-    await _repo.markGroupAsRead(groupId: groupId, userId: _auth.currentUser!.id);
+  /// Marks the group as read up to the newest message from another member.
+  /// Uses that message's own (server) time, so the phone clock doesn't matter.
+  /// Returns true when the server was updated.
+  Future<bool> markGroupAsRead({required String groupId, bool hadUnread = false}) async {
+    final list = _cache[groupId];
+    if (list == null) return false;
+
+    final myId = _auth.currentUser!.id;
+    DateTime? latest;
+    for (var i = list.length - 1; i >= 0; i--) {
+      final m = list[i];
+      if (m.senderId != myId && m.messageId != null) {
+        latest = m.createdAt;
+        break;
+      }
+    }
+    if (latest == null) return false;
+
+    final prev = _lastReadMarked[groupId];
+    if (prev == null && !hadUnread) {
+      // Nothing was unread on open: just remember where we are.
+      _lastReadMarked[groupId] = latest;
+      return false;
+    }
+    if (prev != null && !latest.isAfter(prev)) return false;
+
+    _lastReadMarked[groupId] = latest;
+    // +1ms so the message itself is never counted as unread.
+    final result = await _repo.markGroupAsRead(
+      groupId: groupId,
+      userId: myId,
+      readAt: latest.add(const Duration(milliseconds: 1)),
+    );
+
+    if (result.isLeft()) {
+      // Forget it so the next call retries.
+      if (_lastReadMarked[groupId] == latest) {
+        if (prev == null) {
+          _lastReadMarked.remove(groupId);
+        } else {
+          _lastReadMarked[groupId] = prev;
+        }
+      }
+      return false;
+    }
+    return true;
   }
 
   // add local

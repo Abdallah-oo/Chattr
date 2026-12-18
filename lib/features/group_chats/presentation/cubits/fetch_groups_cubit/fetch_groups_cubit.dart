@@ -152,6 +152,14 @@ class FetchGroupsCubit extends Cubit<FetchGroupsState> {
     }
   }
 
+  // Clears the badge right away; the server fetch confirms it later.
+  void clearUnread(String groupId) {
+    final idx = groupsCache.indexWhere((g) => g.id == groupId);
+    if (idx == -1 || groupsCache[idx].unreadCount == 0) return;
+    groupsCache[idx] = groupsCache[idx].copyWith(unreadCount: 0);
+    if (!isClosed) emit(FetchGroupsSuccess(groups: List.from(groupsCache)));
+  }
+
   // REALTIME LISTENERS
 
   void _listenToMembersChanges() {

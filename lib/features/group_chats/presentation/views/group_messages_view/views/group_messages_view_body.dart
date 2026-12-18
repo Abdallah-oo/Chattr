@@ -5,6 +5,7 @@ import 'package:chattr/core/widgets/message/send_message_field.dart';
 import 'package:chattr/features/auth/data/models/user_model.dart';
 import 'package:chattr/features/group_chats/data/models/group_model.dart';
 import 'package:chattr/features/group_chats/presentation/cubits/fetch_group_messages_cubit/fetch_group_messages_cubit.dart';
+import 'package:chattr/features/group_chats/presentation/cubits/fetch_groups_cubit/fetch_groups_cubit.dart';
 import 'package:chattr/features/group_chats/presentation/cubits/send_group_message_cubit/send_group_message_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,10 +25,10 @@ class GroupMessageViewBody extends StatefulWidget {
   State<GroupMessageViewBody> createState() => _GroupMessageViewBodyState();
 }
 
-class _GroupMessageViewBodyState extends State<GroupMessageViewBody> {
+class _GroupMessageViewBodyState extends State<GroupMessageViewBody>
+    with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
   bool _isPaginating = false;
-  int _lastMarkedUnread = -1;
 
   String get _groupId => widget.groupData.id as String;
 
@@ -35,6 +36,7 @@ class _GroupMessageViewBodyState extends State<GroupMessageViewBody> {
   void initState() {
     super.initState();
     AppRouter.activeChatId = _groupId;
+    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -49,8 +51,14 @@ class _GroupMessageViewBodyState extends State<GroupMessageViewBody> {
     if (AppRouter.activeChatId == _groupId) {
       AppRouter.activeChatId = null;
     }
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _markAsReadIfVisible();
   }
 
   void _onScroll() {
@@ -66,13 +74,18 @@ class _GroupMessageViewBodyState extends State<GroupMessageViewBody> {
     }
   }
 
-  void _handleNewMessages(FetchGroupMessagesSuccess state) {
-    final unreadCount = widget.groupData.unreadCount;
-    if (unreadCount > 0 && unreadCount != _lastMarkedUnread) {
-      _lastMarkedUnread = unreadCount;
-      context.read<FetchGroupMessagesCubit>().markGroupAsRead(
-        groupId: _groupId,
-      );
+  // Mark only while the app is visible; the cubit skips it when nothing is new.
+  Future<void> _markAsReadIfVisible() async {
+    if (!mounted) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+
+    final marked = await context.read<FetchGroupMessagesCubit>().markGroupAsRead(
+      groupId: _groupId,
+      hadUnread: widget.groupData.unreadCount > 0,
+    );
+    if (marked && mounted) {
+      context.read<FetchGroupsCubit>().clearUnread(_groupId);
     }
   }
 
@@ -91,7 +104,7 @@ class _GroupMessageViewBodyState extends State<GroupMessageViewBody> {
           return curr.groupId == widget.groupData.id;
         },
         listener: (context, state) {
-          if (state is FetchGroupMessagesSuccess) _handleNewMessages(state);
+          if (state is FetchGroupMessagesSuccess) _markAsReadIfVisible();
         },
         child: Column(
           children: [

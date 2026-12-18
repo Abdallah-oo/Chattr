@@ -18,6 +18,7 @@ abstract interface class FetchGroupMessagesRepo {
   Future<Either<SupabaseError, Unit>> markGroupAsRead({
     required String groupId,
     required String userId,
+    DateTime? readAt,
   });
 
   Future<Either<SupabaseError, Unit>> deleteMessages(List<String> messageIds);
